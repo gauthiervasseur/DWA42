@@ -1,0 +1,19 @@
+/* QX42 theme: INFINITI NIGHT (dark) */
+:root {
+  --qx42-theme-name: "INFINITI Night";
+  --qx42-font-family: "Infiniti Brand", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --qx42-title-font-family: "Infiniti Brand", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --qx42-font-size: 13px;
+  --qx42-title-font-size: 16px;
+  --qx42-text-color: #f4f2ee;
+  --qx42-muted-color: #a9adba;
+  --qx42-background: #020b24;
+  --qx42-plot-background: #020b24;
+  --qx42-grid-color: #1a2440;
+  --qx42-palette: #5b8fd6, #b8873f, #d06a95, #8f9c40, #a07fc0, #2f9e6c, #3b98d9, #e0684f;
+  --qx42-sequential: #0f1a35, #cfc5b3;
+  --qx42-table-header-background: #b0a591;
+  --qx42-table-header-color: #020b24;
+  --qx42-table-border-color: #1f2a47;
+  --qx42-table-total-background: #0c1530;
+}
