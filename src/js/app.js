@@ -595,11 +595,11 @@
           <div class="splash-kicker">DataWise Academy · Business intelligence</div>
           <h1 class="logo">DWA<span>42</span></h1>
           <div class="splash-sub">The answer to all known questions.</div>
-          <p class="splash-lead">Drop a CSV, drag fields onto shelves, and turn dealer sales, leads, incentives
-            and prices into charts and pivot tables. Everything runs on this computer, Windows or Mac.</p>
+          <p class="splash-lead">Drop a CSV, drag fields onto shelves, and turn orders, sales, discounts
+            and profit into charts and pivot tables. Everything runs on this computer, Windows or Mac.</p>
           <div class="splash-actions">
             <button class="btn btn-primary btn-cta big" data-action="open-csv">Load CSV</button>
-            <button class="btn big" data-action="demo">Try the dealer sales demo</button>
+            <button class="btn big" data-action="demo">Try the retail sales demo</button>
           </div>
           <div class="splash-hint">…or drop a .csv file anywhere on this screen</div>
         </div>
@@ -929,10 +929,10 @@
     } finally { hideLoading(); }
   }
 
-  const DEMO_NAME = 'infiniti-dealer-sales.csv';
+  const DEMO_NAME = 'retail-sales.csv';
   async function loadDemo(preset, instant) {
     if (instant) return setDataset(T.fromCSV(window.DWA42_DEMO_CSV, DEMO_NAME), preset); // deep link: no overlay
-    showLoading('Loading the dealer sales demo');
+    showLoading('Loading the retail sales demo');
     await nextFrame();
     try {
       setDataset(T.fromCSV(window.DWA42_DEMO_CSV, DEMO_NAME), preset);
@@ -1103,10 +1103,10 @@
 
   // Examples that ship with the demo data (any CSV starts with none).
   const DEMO_CALCS = [
-    { name: 'Avg Selling Price', formula: 'SUM([Revenue ($)]) / SUM([Units Sold])', format: 'usd', decimals: 0 },
-    { name: 'Gross Margin %', formula: 'SUM([Gross Profit ($)]) / SUM([Revenue ($)])', format: 'percent', decimals: 1 },
-    { name: 'Lead Conversion %', formula: 'SUM([Units Sold]) / SUM([Leads])', format: 'percent', decimals: 1 },
-    { name: 'Share of Units', formula: 'SUM([Units Sold]) / TOTAL(SUM([Units Sold]))', format: 'percent', decimals: 1 },
+    { name: 'Profit Margin %', formula: 'SUM([Profit ($)]) / SUM([Sales ($)])', format: 'percent', decimals: 1 },
+    { name: 'Avg Order Value', formula: 'SUM([Sales ($)]) / COUNTD([Order ID])', format: 'usd', decimals: 0 },
+    { name: 'Return Rate %', formula: 'SUM([Returned Units]) / SUM([Quantity])', format: 'percent', decimals: 1 },
+    { name: 'Share of Sales', formula: 'SUM([Sales ($)]) / TOTAL(SUM([Sales ($)]))', format: 'percent', decimals: 1 },
   ];
 
   function cleanCalc(c) {
@@ -1162,7 +1162,7 @@
     { k: 'share', sym: '%', word: 'as a share of its total' },
   ];
   const TEMPLATES = [
-    { id: 'ratio', label: 'Ratio', sym: 'A ÷ B', op: '/', format: 'number', tip: 'One measure per unit of another: price per unit, revenue per dealer' },
+    { id: 'ratio', label: 'Ratio', sym: 'A ÷ B', op: '/', format: 'number', tip: 'One measure per unit of another: sales per unit, sales per order' },
     { id: 'rate', label: 'Rate %', sym: 'A ÷ B %', op: '/', format: 'percent', tip: 'A percentage of another measure: margin, conversion, close rate' },
     { id: 'diff', label: 'Difference', sym: 'A − B', op: '-', format: 'number', tip: 'A gap between two measures: revenue minus incentives' },
     { id: 'product', label: 'Product', sym: 'A × B', op: '*', format: 'number', tip: 'Two measures multiplied' },
@@ -1260,7 +1260,7 @@
             <p class="calc-sentence" id="calcSentence"></p>
           </section>
           <section class="calc-pane" data-pane="formula">
-            <textarea id="calcFormula" class="calc-formula" spellcheck="false" autocomplete="off" rows="3" placeholder="SUM([Gross Profit ($)]) / SUM([Revenue ($)])"></textarea>
+            <textarea id="calcFormula" class="calc-formula" spellcheck="false" autocomplete="off" rows="3" placeholder="SUM([Profit ($)]) / SUM([Sales ($)])"></textarea>
             <div class="calc-status" id="calcStatus" role="status" aria-live="polite"></div>
             <div class="calc-keys">
               ${KEYS.map(([l, ins]) => `<button type="button" class="calc-key" data-calc-insert="${esc(ins)}">${esc(l)}</button>`).join('')}
@@ -1469,8 +1469,8 @@
         <li><b>Pick a chart</b> - or leave Auto and DWA42 chooses.</li>
         <li><b>Pivot</b> - drag pills between shelves, reorder them, or hit ⇄ to swap rows and columns. Click table headers to sort.</li>
         <li><b>Tune</b> - click a pill to change its aggregation (Sum, Average…) or date level (Year, Month…). Prices, rates, shares, scores and days start as Average.</li>
-        <li><b>Averages are unweighted</b> - an Average of Close Rate (%) treats a 2-lead month like a 200-lead month. For a weighted rate, put Units Sold and Leads side by side.</li>
-        <li><b>Calculate</b> - click <b>+ New calculation</b> (or <b>f(x)</b> next to Values) to build a formula over aggregates, such as SUM(Gross Profit) ÷ SUM(Revenue). It is worked out for every cell, bar and total; TOTAL( ) gives shares of the total.</li>
+        <li><b>Averages are unweighted</b> - an Average of Discount (%) treats a $19 phone case like a $1,799 laptop. For a true margin or rate, build a calculation instead, such as SUM(Profit) ÷ SUM(Sales).</li>
+        <li><b>Calculate</b> - click <b>+ New calculation</b> (or <b>f(x)</b> next to Values) to build a formula over aggregates, such as SUM(Profit) ÷ SUM(Sales). It is worked out for every cell, bar and total; TOTAL( ) gives shares of the total.</li>
         <li><b>Filter</b> - drop a field on Filters (shelf or tab). Filters apply to every sheet.</li>
         <li><b>Remove</b> - drag a pill off its shelf, or hit its ×.</li>
         <li><b>Theme CSS</b> - load a .css file with your colors and fonts; charts and tables follow it.</li>
@@ -1492,15 +1492,16 @@
     const sh = sheet();
     const set = (cfg) => { Object.assign(sh.shelves, cfg.shelves); if (cfg.mark) sh.mark = cfg.mark; if (cfg.opts) Object.assign(sh.opts, cfg.opts); };
     // Sales are flows: every preset can sum across months.
-    const U = 'Units Sold';
+    // Retail order lines are flows: every preset can sum across days.
+    const V = (field, extra) => P(field, Object.assign({ shelf: 'values' }, extra));
     const presets = {
-      table: () => set({ shelves: { rows: [P('Region'), P('Market')], columns: [P('Model')], values: [P(U, { shelf: 'values' })] }, mark: 'table', opts: { heat: true } }),
-      bar: () => set({ shelves: { columns: [P('Market')], values: [P(U, { shelf: 'values' })], color: [P('Model')] }, mark: 'stacked', opts: { sort: 'desc' } }),
-      line: () => set({ shelves: { columns: [P('Month', { grain: 'month' })], values: [P(U, { shelf: 'values' })], color: [P('Model')] }, mark: 'line' }),
-      scatter: () => set({ shelves: { rows: [P('Dealer')], values: [P('Leads', { shelf: 'values' }), P(U, { shelf: 'values' }), P('Revenue ($)', { shelf: 'values' })], color: [P('Region')] }, mark: 'scatter' }),
-      treemap: () => set({ shelves: { rows: [P('Segment'), P('Model')], values: [P('Revenue ($)', { shelf: 'values' })] }, mark: 'treemap' }),
-      calc: () => set({ shelves: { rows: [P('Region'), P('Market')], values: [P(U, { shelf: 'values' }), P('Avg Selling Price', { shelf: 'values' }), P('Gross Margin %', { shelf: 'values' }), P('Share of Units', { shelf: 'values' })] }, mark: 'table' }),
-      kpi: () => set({ shelves: { values: [P(U, { shelf: 'values' }), P('Revenue ($)', { shelf: 'values' }), P('Transaction Price ($)', { shelf: 'values', agg: 'avg' }), P('Close Rate (%)', { shelf: 'values', agg: 'avg' })] }, mark: 'kpi' }),
+      table: () => set({ shelves: { rows: [P('Region'), P('Category')], columns: [P('Order Date', { grain: 'year' })], values: [V('Sales ($)')] }, mark: 'table', opts: { heat: true } }),
+      bar: () => set({ shelves: { columns: [P('Sub-Category')], values: [V('Sales ($)')], color: [P('Channel')] }, mark: 'stacked', opts: { sort: 'desc' } }),
+      line: () => set({ shelves: { columns: [P('Order Date', { grain: 'month' })], values: [V('Sales ($)')], color: [P('Category')] }, mark: 'line' }),
+      scatter: () => set({ shelves: { rows: [P('Sub-Category')], values: [V('Sales ($)'), V('Profit ($)'), V('Quantity')], color: [P('Region')] }, mark: 'scatter' }),
+      treemap: () => set({ shelves: { rows: [P('Category'), P('Sub-Category')], values: [V('Sales ($)')] }, mark: 'treemap' }),
+      calc: () => set({ shelves: { rows: [P('Region'), P('Category')], values: [V('Sales ($)'), V('Profit Margin %'), V('Avg Order Value'), V('Share of Sales')] }, mark: 'table' }),
+      kpi: () => set({ shelves: { values: [V('Sales ($)'), V('Profit Margin %'), V('Order ID'), V('Avg Order Value')] }, mark: 'kpi' }),
     };
     try { (presets[name] || presets.table)(); } catch (e) { console.warn('preset failed', e); }
   }

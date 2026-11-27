@@ -7,7 +7,7 @@
 _site/
   index.html, css/, assets/       from website/, with sizes, version and date filled in
   download/DWA42.html              the app
-  download/infiniti-dealer-sales.csv
+  download/retail-sales.csv
   download/DWA42-starter-kit.zip   DWA42/ folder: app, CSV, themes/, READ ME.txt
 """
 import datetime
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
-CSV = ROOT / "src" / "samples" / "infiniti-dealer-sales.csv"
+CSV = ROOT / "src" / "samples" / "retail-sales.csv"
 REPO = os.environ.get("GITHUB_REPOSITORY", "gauthiervasseur/DWA42")
 
 
@@ -44,15 +44,16 @@ START
   Windows: if asked which app to use, choose Microsoft Edge or Chrome.
 
 FIRST CHART
-  1. Click Load CSV and pick infiniti-dealer-sales.csv (or click Demo).
+  1. Click Load CSV and pick retail-sales.csv (or click Demo).
   2. Drag fields from the left onto Columns, Rows and Values.
   3. Leave the chart on Auto, or pick one of the twelve chart types.
   4. Drop a field on Filters to filter. Click a pill to change Sum/Average
      or Year/Month.
 
 EXAMPLE DATA
-  infiniti-dealer-sales.csv: one row per dealer, model and month, Nov 2023 to
-  Oct 2026. Every dealer and figure is fictional, made for practice.
+  retail-sales.csv: one row per order line of a fictional US retailer (store,
+  online and mobile app), Jan 2023 to Dec 2025. Every customer, product and
+  figure is fictional, made for practice.
 
 THEMES
   The themes folder holds example theme files. Load one with Theme CSS, or
@@ -73,7 +74,7 @@ def starter_kit(dest, v):
     owner, name = REPO.split("/")
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.write(ROOT / "DWA42.html", "DWA42/DWA42.html")
-        z.write(CSV, "DWA42/infiniti-dealer-sales.csv")
+        z.write(CSV, "DWA42/" + CSV.name)
         for t in sorted((ROOT / "themes").glob("*.css")):
             z.write(t, f"DWA42/themes/{t.name}")
         z.writestr("DWA42/READ ME.txt", README.format(v=v, owner=owner, name=name).replace("\n", "\r\n"))

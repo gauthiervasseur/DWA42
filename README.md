@@ -3,7 +3,7 @@
 Drag-and-drop business intelligence for a single CSV file, in the DataWise Academy look
 from `../../styles/dwa.css`. Named after Douglas Adams' 42: the answer to all known questions.
 
-**To use it, open `DWA42.html`.** It is one self-contained file (about 5.5 MB) with Plotly, the
+**To use it, open `DWA42.html`.** It is one self-contained file (about 6 MB) with Plotly, the
 demo data, the DWA marks, the Montserrat font and the app code inlined. Double-click it on Windows
 or Mac and it opens in Chrome, Edge, Firefox or Safari. Nothing to install, no internet needed,
 and data never leaves the computer. To share it, send that one file.
@@ -47,7 +47,7 @@ revenue, never an average of row margins. Division by zero gives an empty cell.
 
 Calculations are saved with the layout (autosave per file, and `.dwa42.json` workbooks).
 Renaming one updates the pills and the formulas that use it. The demo ships with four examples:
-Avg Selling Price, Gross Margin %, Lead Conversion % and Share of Units.
+Profit Margin %, Avg Order Value, Return Rate % and Share of Sales.
 
 Engine: `src/js/calc.js` parses and compiles the formula into aggregate slots. A calculated field
 has type `calc`; its measure spec brings its own accumulator (`makeAcc`) and computes its
@@ -55,11 +55,20 @@ has type `calc`; its measure spec brings its own accumulator (`makeAcc`) and com
 
 ## Demo data
 
-`src/samples/infiniti-dealer-sales.csv` (also on the Demo button). One row is one dealer, one
-model and one month. Every dealer and figure is made up. Stories to find: the QX80 lift after
-its August 2024 redesign, the Q50 run-out in 2025, Atlanta's weak QX80 lead flow (good close
-rate, few leads), higher Southeast incentives, and March and December peaks. Fiscal years run
-April to March (FY2025 = Apr 2025 to Mar 2026).
+`src/samples/retail-sales.csv` (also on the Demo button), made by `tools/make_demo_data.py`: a
+classic retail teaching table. One row is one order line of a fictional US retailer selling in
+stores, online and in a mobile app, January 2023 to December 2025: about 6,500 lines, 3,500 orders,
+1,400 customers, 21 cities in four regions, five categories and 18 sub-categories. Fields: Order ID,
+Order Date, Ship Date, Ship Mode, Days to Ship, Channel, Customer ID, Segment, Region, State, City,
+Category, Sub-Category, Product, Quantity, Unit Price ($), Discount (%), Sales ($), Profit ($),
+Returned, Returned Units. Every customer, product and figure is made up.
+
+Stories to find: the November-December peak and Black Friday week for Electronics, the January
+dip and Apparel clearance (margin falls from about 42 % to 14 %), Furniture losing money in the
+Central region because of 35-45 % discounts, Online and Mobile App growing every year while
+Store shrinks, Shoes bought online coming back about 30 % of the time, summer Cycling, and bulk
+Corporate and Small Business orders. The demo ships with four calculations: Profit Margin %,
+Avg Order Value, Return Rate % and Share of Sales.
 
 ## Folder layout
 

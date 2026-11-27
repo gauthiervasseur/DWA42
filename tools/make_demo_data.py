@@ -1,177 +1,225 @@
 #!/usr/bin/env python3
-"""Generate the fictional INFINITI dealer-sales table used by DWA42's Demo button.
+"""Generate the fictional retail sales table used by DWA42's Demo button.
 
-One row = one dealer x one model x one month (a flow: it adds up across months).
-Every dealer, figure and trend is made up; market names are only used to give the
-demo a US shape. Deterministic (fixed seed), so the demo is the same on every build.
+A classic retail teaching dataset: one row = one order line of a fictional US
+retailer selling in stores, online and in a mobile app, January 2023 to
+December 2025. Every customer, product and figure is made up; city names only
+give the demo a US shape. Deterministic (fixed seed): the same on every build.
 
 Stories built into the data, for workshop exercises:
-  * QX80: the redesigned model arrives in August 2024 - units and prices step up.
-  * Q50: run-out from early 2025, gone after June 2025.
-  * Atlanta: QX80 shoppers convert well but the store gets few QX80 leads
-    (a visibility problem, as in the QX80 Atlanta marketing plan).
-  * Southeast spends more incentive per unit than the other regions.
-  * Seasonality: March and December peaks, a September model-year changeover.
+  * Seasonality: a November-December peak, Black Friday week for Electronics,
+    a January dip, Cycling and Outdoor in spring and summer.
+  * Discounts eat profit: Furniture carries a thin margin, and the Central
+    region discounts it heavily (30-40 %), so Central Furniture loses money.
+  * January clearance: Apparel sells at 30-50 % off in January.
+  * Channel shift: Online and the Mobile App grow every year, Store shrinks.
+  * Returns: Shoes bought online come back far more often than anything else.
+  * Corporate and Small Business customers buy in bulk, with volume discounts.
+  * Prices rise about 4 % a year.
 
-Fiscal years follow Nissan's April-March calendar (FY2025 = April 2025 to March 2026).
-
-Writes src/samples/infiniti-dealer-sales.csv and src/samples/demo-data.js.
+Writes src/samples/retail-sales.csv and src/samples/demo-data.js.
 """
 import csv
 import io
 import json
-import math
 import random
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "samples"
-NAME = "infiniti-dealer-sales.csv"
+NAME = "retail-sales.csv"
 random.seed(42)
 
-FIRST = (2023, 11)   # November 2023
-MONTHS = 36          # to October 2026
-QX80_LAUNCH = date(2024, 8, 1)
+START, END = date(2023, 1, 1), date(2025, 12, 31)
+ORDERS_PER_DAY = 2.45   # at the start; grows about 12 % a year
 
-# market -> (region, state, demand weight, fictional dealers)
-MARKETS = {
-    "New York":      ("Northeast", "NY", 1.5, ["Aldermere INFINITI", "Bellcourt INFINITI"]),
-    "Boston":        ("Northeast", "MA", 1.0, ["Carrow INFINITI"]),
-    "Philadelphia":  ("Northeast", "PA", 0.9, ["Dunmore INFINITI"]),
-    "Washington DC": ("Northeast", "VA", 1.1, ["Everly INFINITI"]),
-    "Atlanta":       ("Southeast", "GA", 1.2, ["Fairhaven INFINITI", "Glenwick INFINITI"]),
-    "Miami":         ("Southeast", "FL", 1.3, ["Hallowell INFINITI", "Ivory Gate INFINITI"]),
-    "Charlotte":     ("Southeast", "NC", 0.8, ["Juniper Hill INFINITI"]),
-    "Nashville":     ("Southeast", "TN", 0.7, ["Kestrel Point INFINITI"]),
-    "Chicago":       ("Central", "IL", 1.2, ["Larkspur INFINITI", "Marlowe INFINITI"]),
-    "Detroit":       ("Central", "MI", 0.7, ["Northgate INFINITI"]),
-    "Dallas":        ("Central", "TX", 1.3, ["Oakhurst INFINITI", "Pemberton INFINITI"]),
-    "Houston":       ("Central", "TX", 1.3, ["Quillon INFINITI"]),
-    "Los Angeles":   ("West", "CA", 1.6, ["Ravensworth INFINITI", "Silverleaf INFINITI"]),
-    "San Francisco": ("West", "CA", 1.0, ["Thornbury INFINITI"]),
-    "Phoenix":       ("West", "AZ", 0.9, ["Upland Vista INFINITI"]),
-    "Seattle":       ("West", "WA", 0.8, ["Whitcombe INFINITI"]),
-    "Denver":        ("West", "CO", 0.7, ["Yarrow INFINITI"]),
+# city -> (region, state, weight)
+CITIES = {
+    "New York":      ("East", "New York", 2.2),
+    "Philadelphia":  ("East", "Pennsylvania", 1.0),
+    "Boston":        ("East", "Massachusetts", 0.9),
+    "Washington":    ("East", "District of Columbia", 0.8),
+    "Atlanta":       ("South", "Georgia", 1.0),
+    "Miami":         ("South", "Florida", 1.0),
+    "Houston":       ("South", "Texas", 1.2),
+    "Dallas":        ("South", "Texas", 1.1),
+    "Charlotte":     ("South", "North Carolina", 0.6),
+    "Nashville":     ("South", "Tennessee", 0.5),
+    "Chicago":       ("Central", "Illinois", 1.4),
+    "Detroit":       ("Central", "Michigan", 0.6),
+    "Minneapolis":   ("Central", "Minnesota", 0.6),
+    "Columbus":      ("Central", "Ohio", 0.6),
+    "Kansas City":   ("Central", "Missouri", 0.5),
+    "Los Angeles":   ("West", "California", 2.0),
+    "San Francisco": ("West", "California", 1.1),
+    "Seattle":       ("West", "Washington", 0.9),
+    "Denver":        ("West", "Colorado", 0.7),
+    "Phoenix":       ("West", "Arizona", 0.8),
+    "Portland":      ("West", "Oregon", 0.5),
 }
 
-# model -> (segment, base MSRP $, monthly units for an average store, close rate, lease share)
-MODELS = {
-    "Q50":  ("Sedan",          45500, 6.0, 0.115, 0.62),
-    "QX50": ("Compact SUV",    44800, 8.0, 0.120, 0.58),
-    "QX55": ("Compact SUV",    50700, 3.0, 0.100, 0.55),
-    "QX60": ("Midsize SUV",    51900, 12.0, 0.130, 0.52),
-    "QX80": ("Full-size SUV",  84500, 4.5, 0.125, 0.38),
+# category -> (weight, {sub-category: (margin, [(product, list price $)])})
+CATALOG = {
+    "Electronics": (0.17, {
+        "Phones":      (0.20, [("Aurora X Smartphone", 799), ("Aurora Lite Smartphone", 449), ("Volt Rugged Phone", 329)]),
+        "Laptops":     (0.17, [("Nimbus 14 Laptop", 1099), ("Nimbus 16 Pro Laptop", 1799), ("Slate 13 Chromebook", 379)]),
+        "Audio":       (0.38, [("Echo Wireless Earbuds", 129), ("Studio Over-Ear Headphones", 249), ("Pulse Bluetooth Speaker", 89)]),
+        "Accessories": (0.52, [("USB-C Charger 65W", 39), ("Clear Phone Case", 19), ("Wireless Mouse", 29), ("Laptop Sleeve 14in", 35)]),
+    }),
+    "Home": (0.21, {
+        "Furniture":   (0.26, [("Oslo Lounge Chair", 349), ("Fjord Dining Table", 699), ("Birch Bookcase", 189), ("Nordic Desk", 259)]),
+        "Kitchen":     (0.35, [("Chef's Knife 8in", 59), ("Cast Iron Skillet", 45), ("Espresso Machine", 299), ("Nonstick Pan Set", 89)]),
+        "Decor":       (0.50, [("Linen Throw Pillow", 29), ("Ceramic Vase", 39), ("Round Wall Mirror", 79), ("Scented Candle Set", 24)]),
+        "Bedding":     (0.42, [("Percale Sheet Set Queen", 89), ("Down Alternative Duvet", 129), ("Memory Foam Pillow", 49)]),
+    }),
+    "Apparel": (0.27, {
+        "Women":       (0.55, [("Merino Crew Sweater", 79), ("High-Rise Jeans", 69), ("Wrap Dress", 89)]),
+        "Men":         (0.52, [("Oxford Shirt", 59), ("Chino Pants", 64), ("Quilted Jacket", 149)]),
+        "Kids":        (0.50, [("Kids Hoodie", 32), ("Kids Rain Jacket", 45)]),
+        "Shoes":       (0.40, [("Everyday Sneaker", 95), ("Trail Runner", 129), ("Leather Boot", 179)]),
+    }),
+    "Beauty": (0.19, {
+        "Skincare":    (0.62, [("Hydrating Serum", 38), ("Daily SPF 50 Moisturizer", 29), ("Gentle Cleanser", 18)]),
+        "Makeup":      (0.60, [("Matte Lipstick", 22), ("Volume Mascara", 19), ("Skin Tint Foundation", 36)]),
+        "Fragrance":   (0.55, [("Cedar & Amber Eau de Parfum", 92), ("Citrus Bloom Eau de Toilette", 68)]),
+    }),
+    "Sports": (0.16, {
+        "Fitness":     (0.35, [("Adjustable Dumbbells", 299), ("Yoga Mat Pro", 59), ("Resistance Band Set", 25)]),
+        "Outdoor":     (0.40, [("2-Person Tent", 189), ("Insulated Water Bottle", 32), ("Daypack 28L", 79)]),
+        "Cycling":     (0.25, [("Commuter Bike", 649), ("Bike Helmet", 59), ("LED Bike Light Set", 35)]),
+    }),
 }
-GROSS_MARGIN = {"Q50": 0.045, "QX50": 0.050, "QX55": 0.048, "QX60": 0.060, "QX80": 0.085}
-INCENTIVE = {"Q50": 5200, "QX50": 3800, "QX55": 4200, "QX60": 2600, "QX80": 1800}
+SEGMENTS = [("Consumer", 0.62), ("Corporate", 0.22), ("Small Business", 0.16)]
+SHIP = [("Standard", 0.58, (4, 7)), ("Express", 0.25, (2, 3)), ("Next Day", 0.11, (1, 1)), ("Same Day", 0.06, (0, 0))]
+MONTH_SEASON = {1: 0.72, 2: 0.78, 3: 0.92, 4: 0.95, 5: 1.0, 6: 0.98, 7: 0.97, 8: 1.06, 9: 0.94, 10: 1.0, 11: 1.38, 12: 1.62}
 
 
-def month(i):
-    y, m = FIRST[0] + (FIRST[1] - 1 + i) // 12, (FIRST[1] - 1 + i) % 12 + 1
-    return date(y, m, 1)
+def pick(pairs):
+    r, acc = random.random() * sum(w for _, w in pairs), 0.0
+    for item, w in pairs:
+        acc += w
+        if r <= acc:
+            return item
+    return pairs[-1][0]
 
 
-def fiscal_year(d):
-    return f"FY{d.year if d.month >= 4 else d.year - 1}"
+def black_friday_week(d):
+    # Thanksgiving is the fourth Thursday of November; the week runs Thursday to Wednesday.
+    first = date(d.year, 11, 1)
+    thanksgiving = first + timedelta(days=(3 - first.weekday()) % 7 + 21)
+    return thanksgiving <= d < thanksgiving + timedelta(days=7)
 
 
-def season(d):
-    return {1: 0.82, 2: 0.9, 3: 1.18, 4: 1.0, 5: 1.06, 6: 1.02, 7: 0.98,
-            8: 1.04, 9: 0.9, 10: 0.97, 11: 1.0, 12: 1.2}[d.month]
+def channel_mix(d):
+    t = (d - START).days / (END - START).days  # 0 .. 1 over the three years
+    return [("Store", 0.56 - 0.16 * t), ("Online", 0.34 + 0.05 * t), ("Mobile App", 0.10 + 0.11 * t)]
 
 
-def lifecycle(model, d, i):
-    """Demand multiplier for a model in a month (0 = not on sale)."""
-    if model == "Q50":
-        if d >= date(2025, 7, 1):
-            return 0.0
-        return 1.0 if d < date(2025, 1, 1) else 0.55
-    if model == "QX55":
-        return max(0.35, 1.0 - 0.018 * i)
-    if model == "QX80":
-        return 1.0 if d < QX80_LAUNCH else 1.55
-    if model == "QX60":
-        return 1.0 + 0.006 * i
-    return 1.0
+def category_weight(cat, sub, d, bf):
+    w = 1.0
+    if cat == "Electronics" and bf:
+        w *= 3.0
+    if cat == "Electronics" and d.month == 12:
+        w *= 1.4
+    if sub in ("Cycling", "Outdoor"):
+        w *= {3: 1.3, 4: 1.7, 5: 2.0, 6: 2.1, 7: 1.9, 8: 1.5, 9: 1.1}.get(d.month, 0.55)
+    if cat == "Apparel" and d.month in (9, 10):
+        w *= 1.2
+    if cat == "Beauty" and d.month in (2, 5, 12):
+        w *= 1.3   # Valentine's Day, Mother's Day, gifts
+    return w
 
 
-def poisson(lam):
-    if lam <= 0:
-        return 0
-    if lam > 30:
-        return max(0, round(random.gauss(lam, math.sqrt(lam))))
-    L, k, p = math.exp(-lam), 0, 1.0
-    while True:
-        p *= random.random()
-        if p <= L:
-            return k
-        k += 1
+def discount_for(cat, sub, region, segment, d, bf, qty):
+    if bf and cat == "Electronics":
+        return random.choice([0.2, 0.25, 0.3])
+    if d.month == 1 and cat == "Apparel":
+        return random.choice([0.3, 0.4, 0.5])
+    if sub == "Furniture" and region == "Central" and random.random() < 0.85:
+        return random.choice([0.35, 0.4, 0.45])
+    if segment != "Consumer" and qty >= 5:
+        return random.choice([0.1, 0.15])
+    if d.month in (11, 12) and random.random() < 0.35:
+        return random.choice([0.1, 0.15, 0.2])
+    return random.choice([0.0] * 7 + [0.1, 0.15, 0.2])
 
 
 def main():
-    rows = []
-    dealers = []
-    for market, (region, state, weight, names) in MARKETS.items():
-        for name in names:
-            dealers.append(dict(name=name, market=market, region=region, state=state,
-                                size=weight / len(names) * random.uniform(1.2, 1.7),
-                                skill=random.uniform(0.85, 1.15), csi=random.gauss(86, 3)))
-    for i in range(MONTHS):
-        d = month(i)
-        for dl in dealers:
-            for model, (segment, msrp0, base, close0, lease0) in MODELS.items():
-                life = lifecycle(model, d, i)
-                if life == 0:
-                    continue
-                close = close0 * dl["skill"] * random.uniform(0.9, 1.1)
-                lead_mult = 1.0
-                if model == "QX80" and dl["market"] == "Atlanta":
-                    lead_mult, close = 0.5, close * 1.12   # few leads, good conversion
-                if model == "QX80" and dl["market"] in ("Dallas", "Houston"):
-                    lead_mult = 1.35                         # big-SUV country
-                expected_units = base * dl["size"] * life * season(d)
-                leads = poisson(expected_units / close0 * lead_mult)
-                units = min(leads, poisson(leads * close))
-                test_drives = min(leads, max(units, round(leads * random.uniform(0.28, 0.4))))
-                year_step = 1 + 0.025 * (d.year - 2024) + (0.06 if model == "QX80" and d >= QX80_LAUNCH else 0)
-                msrp = msrp0 * year_step * random.uniform(0.97, 1.05)
-                inc = INCENTIVE[model] * random.uniform(0.75, 1.25)
-                if dl["region"] == "Southeast":
-                    inc *= 1.3
-                if model == "Q50" and d >= date(2025, 1, 1):
-                    inc *= 1.6                               # run-out money
-                if model == "QX80" and d >= QX80_LAUNCH:
-                    inc *= 0.45                              # fresh product, little support
-                atp = msrp * random.uniform(0.95, 0.99) - inc * 0.6
-                days = random.gauss(48, 9) * (1.45 if model == "Q50" and d >= date(2025, 1, 1) else 1) \
-                    * (0.6 if model == "QX80" and d >= QX80_LAUNCH else 1)
-                row = {
-                    "Month": d.isoformat(),
-                    "Fiscal Year": fiscal_year(d),
-                    "Region": dl["region"],
-                    "State": dl["state"],
-                    "Market": dl["market"],
-                    "Dealer": dl["name"],
-                    "Model": model,
-                    "Segment": segment,
-                    "Units Sold": units,
-                    "Leads": leads,
-                    "Test Drives": test_drives,
-                    "Close Rate (%)": round(100 * units / leads, 1) if leads else "",
-                    "Revenue ($)": round(units * atp),
-                    "Gross Profit ($)": round(units * atp * GROSS_MARGIN[model] * random.uniform(0.85, 1.15)),
-                    "Incentive Spend ($)": round(units * inc),
-                    "MSRP ($)": round(msrp) if units else "",
-                    "Transaction Price ($)": round(atp) if units else "",
-                    "Incentive per Unit ($)": round(inc) if units else "",
-                    "Days to Turn": max(5, round(days)) if units else "",
-                    "Lease Share (%)": round(100 * min(0.95, max(0.0, random.gauss(lease0, 0.08))), 1) if units else "",
-                    "Conquest Share (%)": round(100 * min(0.9, max(0.05, random.gauss(0.34 if model == "QX80" and d >= QX80_LAUNCH else 0.27, 0.07))), 1) if units else "",
-                    "CSI Score": round(min(99.0, random.gauss(dl["csi"], 2.0)), 1),
-                }
-                rows.append(row)
-    rows.sort(key=lambda r: (r["Month"], r["Region"], r["Market"], r["Dealer"], r["Model"]))
+    customers = []
+    city_pairs = [(c, w) for c, (_, _, w) in CITIES.items()]
+    for k in range(1400):
+        customers.append(dict(id=f"CU-{10001 + k}", city=pick(city_pairs), segment=pick(SEGMENTS),
+                              loyalty=random.paretovariate(2.2)))
+    cust_pairs = [(c, c["loyalty"]) for c in customers]
+
+    rows, n_orders = [], 0
+    d = START
+    while d <= END:
+        years = (d - START).days / 365.25
+        bf = black_friday_week(d)
+        lam = ORDERS_PER_DAY * (1.12 ** years) * MONTH_SEASON[d.month] * (1.15 if d.weekday() >= 5 else 1.0) * (2.2 if bf else 1.0)
+        n_today = max(0, round(random.gauss(lam, lam ** 0.5)))
+        for _ in range(n_today):
+            n_orders += 1
+            cust = pick(cust_pairs)
+            region, state, _ = CITIES[cust["city"]]
+            channel = pick(channel_mix(d))
+            if channel == "Store":
+                ship_mode, days = "In Store", 0
+            else:
+                ship_mode = pick([(m, w) for m, w, _ in SHIP])
+                lo, hi = next(r for m, _, r in SHIP if m == ship_mode)
+                days = random.randint(lo, hi)
+            order_id = f"R-{d.year}-{n_orders:06d}"
+            lines = pick([(1, 0.5), (2, 0.28), (3, 0.14), (4, 0.08)])
+            for _ in range(lines):
+                cat = pick([(c, w) for c, (w, _) in CATALOG.items()])
+                subs = CATALOG[cat][1]
+                sub = pick([(s, category_weight(cat, s, d, bf)) for s in subs])
+                margin, products = subs[sub]
+                product, list_price = random.choice(products)
+                cheap = list_price < 60
+                qty = pick([(1, 0.62), (2, 0.24), (3, 0.09), (4, 0.05)]) if cheap else pick([(1, 0.86), (2, 0.12), (3, 0.02)])
+                if cust["segment"] != "Consumer" and random.random() < 0.4:
+                    if cheap or sub in ("Accessories", "Kitchen", "Decor"):
+                        qty = random.randint(5, 12)   # bulk orders of small items
+                    elif sub == "Laptops":
+                        qty = random.randint(2, 4)    # a few laptops for the team
+                price = round(list_price * (1.04 ** int(years)) * random.uniform(0.98, 1.02), 2)
+                disc = discount_for(cat, sub, region, cust["segment"], d, bf, qty)
+                sales = round(price * qty * (1 - disc), 2)
+                cost = price * qty * (1 - margin) * random.uniform(0.96, 1.04)
+                if channel != "Store":
+                    cost += {"Standard": 4, "Express": 9, "Next Day": 15, "Same Day": 22}[ship_mode] / lines
+                profit = round(sales - cost, 2)
+                p_return = 0.04 + (0.03 if channel != "Store" else 0) + (0.2 if sub == "Shoes" and channel != "Store" else 0) \
+                    + (0.05 if cat == "Apparel" and channel != "Store" else 0)
+                returned = random.random() < p_return
+                rows.append({
+                    "Order ID": order_id,
+                    "Order Date": d.isoformat(),
+                    "Ship Date": (d + timedelta(days=days)).isoformat(),
+                    "Ship Mode": ship_mode,
+                    "Days to Ship": days,
+                    "Channel": channel,
+                    "Customer ID": cust["id"],
+                    "Segment": cust["segment"],
+                    "Region": region,
+                    "State": state,
+                    "City": cust["city"],
+                    "Category": cat,
+                    "Sub-Category": sub,
+                    "Product": product,
+                    "Quantity": qty,
+                    "Unit Price ($)": f"{price:.2f}",
+                    "Discount (%)": round(disc * 100),
+                    "Sales ($)": f"{sales:.2f}",
+                    "Profit ($)": f"{profit:.2f}",
+                    "Returned": "Yes" if returned else "No",
+                    "Returned Units": qty if returned else 0,
+                })
+        d += timedelta(days=1)
 
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()), lineterminator="\n")
@@ -180,13 +228,16 @@ def main():
     text = buf.getvalue()
 
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("*.csv"):
+        if old.name != NAME:
+            old.unlink()
     (OUT / NAME).write_text(text, encoding="utf-8")
     (OUT / "demo-data.js").write_text(
         "/* Generated by tools/make_demo_data.py - fictional data for the Demo button. */\n"
         "window.DWA42_DEMO_CSV = " + json.dumps(text) + ";\n",
         encoding="utf-8",
     )
-    print(f"{len(rows)} demo rows, {len(dealers)} dealers -> {OUT / NAME}")
+    print(f"{len(rows)} demo rows, {n_orders} orders, {len(customers)} customers -> {OUT / NAME} ({len(text) / 1e6:.2f} MB)")
 
 
 if __name__ == "__main__":

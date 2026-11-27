@@ -41,7 +41,7 @@
         <p class="kicker">DataWise Academy · Business intelligence</p>
         <h1 id="hero-title">DWA<span>42</span></h1>
         <p class="tagline">The answer to all known questions.</p>
-        <p class="lead">Drop in a CSV, drag fields onto shelves, and turn sales, leads, incentives and prices into
+        <p class="lead">Drop in a CSV, drag fields onto shelves, and turn orders, sales, discounts and profit into
           charts and pivot tables in seconds. One file, no install, no account, and your data never leaves your computer.</p>
         <div class="hero-actions">
           <a class="btn btn-orange" href="download/DWA42-starter-kit.zip" download>
@@ -50,7 +50,7 @@
         </div>
         <p class="hero-meta"><span>Windows &amp; Mac</span><span>Works offline</span><span>Version {{VERSION}}</span></p>
       </div>
-      <div class="shot"><img src="assets/screens/bar.jpg" width="1600" height="955" alt="DWA42 showing units sold by market as stacked bars, one colour per car model"></div>
+      <div class="shot"><img src="assets/screens/bar.jpg" width="1600" height="955" alt="DWA42 showing sales by sub-category as stacked bars, one colour per sales channel"></div>
     </div>
   </section>
 
@@ -68,7 +68,7 @@
           <div class="dl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18v13H3zM3 7l3-4h12l3 4M9 12h6"/></svg></div>
           <h3>Starter kit</h3>
           <div class="file">DWA42-starter-kit.zip · {{KIT_SIZE}}</div>
-          <p>The app, the example dealer-sales CSV, four theme files and a one-page read-me. Unzip it anywhere, for example on your desktop.</p>
+          <p>The app, the example retail-sales CSV, four theme files and a one-page read-me. Unzip it anywhere, for example on your desktop.</p>
           <a class="btn btn-navy" href="download/DWA42-starter-kit.zip" download><svg aria-hidden="true"><use href="#i-download"/></svg>Download kit</a>
         </article>
         <article class="dl-card">
@@ -81,9 +81,9 @@
         <article class="dl-card">
           <div class="dl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4zM4 9h16M4 14h16M10 4v16"/></svg></div>
           <h3>Example data</h3>
-          <div class="file">infiniti-dealer-sales.csv · {{CSV_SIZE}}</div>
-          <p>{{ROWS}} rows of fictional monthly dealer sales to practise with. It also opens in Excel.</p>
-          <a class="btn btn-line-dark" href="download/infiniti-dealer-sales.csv" download><svg aria-hidden="true"><use href="#i-download"/></svg>Download CSV</a>
+          <div class="file">retail-sales.csv · {{CSV_SIZE}}</div>
+          <p>{{ROWS}} order lines of fictional retail sales to practise with. It also opens in Excel.</p>
+          <a class="btn btn-line-dark" href="download/retail-sales.csv" download><svg aria-hidden="true"><use href="#i-download"/></svg>Download CSV</a>
         </article>
       </div>
       <p class="dl-note"><b>Sharing with a colleague?</b> Send them the link to this page rather than the file: mail filters often
@@ -101,7 +101,7 @@
       <ol class="steps">
         <li><h3>Download</h3><p>Get the starter kit and unzip it, or save <code>DWA42.html</code> to your desktop.</p></li>
         <li><h3>Open</h3><p>Double-click <code>DWA42.html</code>. It opens in Edge, Chrome, Safari or Firefox. No internet needed.</p></li>
-        <li><h3>Load data</h3><p>Click <b>Load CSV</b> and pick <code>infiniti-dealer-sales.csv</code>, or simply click <b>Demo</b>. Any CSV of your own works too.</p></li>
+        <li><h3>Load data</h3><p>Click <b>Load CSV</b> and pick <code>retail-sales.csv</code>, or simply click <b>Demo</b>. Any CSV of your own works too.</p></li>
         <li><h3>Ask</h3><p>Drag fields onto <b>Columns</b>, <b>Rows</b> and <b>Values</b>. Leave the chart on <b>Auto</b> or pick one of twelve views.</p></li>
       </ol>
       <div class="os-notes">
@@ -135,13 +135,13 @@
           box plots, histograms and KPI tiles. Filters apply to every sheet; calculated measures add ratios, margins and shares of total; export any view as PNG, SVG or CSV.</p>
       </div>
       <div class="gallery">
-        <figure><div class="shot"><img src="assets/screens/table.jpg" width="1600" height="955" loading="lazy" alt="Pivot table of units sold by region and market, one column per model, cells shaded by value"></div>
-          <figcaption><b>Pivot</b>Units by region, market and model, with subtotals and heat.</figcaption></figure>
-        <figure><div class="shot"><img src="assets/screens/line.jpg" width="1600" height="955" loading="lazy" alt="Line chart in dark mode of monthly units sold per model, November 2023 to October 2026"></div>
-          <figcaption><b>Trend</b>Monthly units per model, in the DWA Night theme.</figcaption></figure>
-        <figure><div class="shot"><img src="assets/screens/scatter.jpg" width="1600" height="955" loading="lazy" alt="Scatter chart of units sold against leads, one bubble per dealer, sized by revenue and coloured by region"></div>
-          <figcaption><b>Scatter</b>Leads against units per dealer: the slope is the close rate.</figcaption></figure>
-        <figure><div class="shot"><img src="assets/screens/kpi.jpg" width="1600" height="955" loading="lazy" alt="KPI tiles showing total units sold, revenue, average transaction price and average close rate"></div>
+        <figure><div class="shot"><img src="assets/screens/table.jpg" width="1600" height="955" loading="lazy" alt="Pivot table of sales by region and category, one column per year, cells shaded by value"></div>
+          <figcaption><b>Pivot</b>Sales by region, category and year, with subtotals and heat.</figcaption></figure>
+        <figure><div class="shot"><img src="assets/screens/line.jpg" width="1600" height="955" loading="lazy" alt="Line chart in dark mode of monthly sales per category, January 2023 to December 2025"></div>
+          <figcaption><b>Trend</b>Monthly sales per category, in the DWA Night theme.</figcaption></figure>
+        <figure><div class="shot"><img src="assets/screens/scatter.jpg" width="1600" height="955" loading="lazy" alt="Scatter chart of profit against sales, one bubble per sub-category and region, sized by quantity"></div>
+          <figcaption><b>Scatter</b>Profit against sales per sub-category and region: one of them loses money.</figcaption></figure>
+        <figure><div class="shot"><img src="assets/screens/kpi.jpg" width="1600" height="955" loading="lazy" alt="KPI tiles showing total sales, profit margin, number of orders and average order value"></div>
           <figcaption><b>Key figures</b>Headline numbers that follow your filters.</figcaption></figure>
       </div>
     </div>
@@ -152,33 +152,33 @@
       <div>
         <p class="kicker">Example data</p>
         <hr class="rule">
-        <h2 id="data-title">A dealer network to explore</h2>
-        <p class="lead">{{ROWS}} rows: one per dealer, model and month, from November 2023 to October 2026, across
-          23 dealers in 17 US markets and four regions. Fiscal years run April to March.</p>
-        <p style="color:var(--ink-dim)">Every dealer and every figure is fictional, made for practice. Some patterns are built in,
+        <h2 id="data-title">A retailer to explore</h2>
+        <p class="lead">{{ROWS}} order lines from a fictional US retailer selling in stores, online and in a mobile app,
+          January 2023 to December 2025: five categories, 18 sub-categories, 21 cities in four regions.</p>
+        <p style="color:var(--ink-dim)">Every customer, product and figure is fictional, made for practice. Some patterns are built in,
           waiting to be found. Start with these questions:</p>
         <ol class="questions">
-          <li>When did the QX80 take off, and did prices follow?<span class="hint">Line: Month on Columns, Units Sold on Values, Model on Color.</span></li>
-          <li>Which large market under-sells the QX80 for its size?<span class="hint">Bar: Market on Columns, Units Sold on Values, filter Model to QX80.</span></li>
-          <li>Is that a lead problem or a closing problem?<span class="hint">Scatter: Leads and Units Sold on Values, Market on Rows.</span></li>
-          <li>Which region spends most incentive per car?<span class="hint">Table: Region on Rows, Incentive per Unit ($) on Values.</span></li>
-          <li>What happened to the Q50 in 2025?<span class="hint">Any time chart, filtered to the Sedan segment.</span></li>
+          <li>Which months carry the year, and what drives the peak?<span class="hint">Line: Order Date (Month) on Columns, Sales on Values, Category on Color.</span></li>
+          <li>Which sub-category loses money, and where?<span class="hint">Scatter: Sales and Profit on Values, Sub-Category on Rows, Region on Color.</span></li>
+          <li>Is it the product or the discount?<span class="hint">Table: Region on Rows, Profit Margin % and AVG(Discount (%)) on Values, filter Sub-Category to Furniture.</span></li>
+          <li>How fast are the online channels growing?<span class="hint">Bar: Order Date (Year) on Columns, Sales on Values, Channel on Color.</span></li>
+          <li>What comes back most, and through which channel?<span class="hint">Table: Sub-Category on Rows, Channel on Columns, Return Rate % on Values.</span></li>
         </ol>
       </div>
       <table class="fields">
         <thead><tr><th>Field</th><th>What it holds</th></tr></thead>
         <tbody>
-          <tr><td><span class="tag date">DATE</span>Month</td><td>First day of the month</td></tr>
-          <tr><td><span class="tag dim">ABC</span>Fiscal Year</td><td>FY2023 to FY2026, April to March</td></tr>
-          <tr><td><span class="tag dim">ABC</span>Region · State · Market</td><td>Northeast, Southeast, Central, West; 17 markets</td></tr>
-          <tr><td><span class="tag dim">ABC</span>Dealer</td><td>23 fictional INFINITI retailers</td></tr>
-          <tr><td><span class="tag dim">ABC</span>Model · Segment</td><td>Q50, QX50, QX55, QX60, QX80</td></tr>
-          <tr><td><span class="tag mea">#</span>Units Sold · Leads · Test Drives</td><td>Monthly counts</td></tr>
-          <tr><td><span class="tag mea">#</span>Revenue · Gross Profit · Incentive Spend ($)</td><td>Monthly totals in US dollars</td></tr>
-          <tr><td><span class="tag mea">#</span>MSRP · Transaction Price ($)</td><td>Average per unit sold</td></tr>
-          <tr><td><span class="tag mea">#</span>Incentive per Unit ($)</td><td>Average support per car</td></tr>
-          <tr><td><span class="tag mea">#</span>Close Rate · Lease Share · Conquest Share (%)</td><td>Shares of leads, sales and buyers</td></tr>
-          <tr><td><span class="tag mea">#</span>Days to Turn · CSI Score</td><td>Days on lot; customer satisfaction</td></tr>
+          <tr><td><span class="tag dim">ABC</span>Order ID · Customer ID</td><td>3,500 orders from 1,400 customers</td></tr>
+          <tr><td><span class="tag date">DATE</span>Order Date · Ship Date</td><td>January 2023 to December 2025</td></tr>
+          <tr><td><span class="tag dim">ABC</span>Channel · Ship Mode</td><td>Store, Online, Mobile App; In Store to Same Day</td></tr>
+          <tr><td><span class="tag dim">ABC</span>Segment</td><td>Consumer, Corporate, Small Business</td></tr>
+          <tr><td><span class="tag dim">ABC</span>Region · State · City</td><td>East, South, Central, West; 21 cities</td></tr>
+          <tr><td><span class="tag dim">ABC</span>Category · Sub-Category · Product</td><td>Electronics, Home, Apparel, Beauty, Sports</td></tr>
+          <tr><td><span class="tag mea">#</span>Quantity · Returned Units</td><td>Units ordered, units sent back</td></tr>
+          <tr><td><span class="tag mea">#</span>Sales · Profit ($)</td><td>Per order line, after discount</td></tr>
+          <tr><td><span class="tag mea">#</span>Unit Price ($) · Discount (%)</td><td>List price and discount of the line</td></tr>
+          <tr><td><span class="tag mea">#</span>Days to Ship</td><td>0 in store, up to 7 for Standard</td></tr>
+          <tr><td><span class="tag dim">ABC</span>Returned</td><td>Yes or No</td></tr>
         </tbody>
       </table>
     </div>
@@ -205,15 +205,15 @@
           like any website, but from your disk. It cannot read files you do not pick, it does not connect to the internet,
           and it does not send your data anywhere. The source code is public on <a href="https://github.com/{{REPO}}">GitHub</a>.</div></details>
         <details><summary>Which CSV files work?</summary><div>Any table with a header row: comma, semicolon, tab or pipe separated,
-          exported from Excel, a dealer system or a database. Numbers become measures, text and dates become dimensions.
+          exported from Excel, a till or e-commerce system, or a database. Numbers become measures, text and dates become dimensions.
           Tens of thousands of rows are fine; hundreds of thousands work, just more slowly.</div></details>
         <details><summary>Why do some measures start as Average instead of Sum?</summary><div>Summing prices, rates or scores means nothing,
           so fields named like <code>Price</code>, <code>(%)</code>, <code>Rate</code>, <code>Share</code>, <code>Score</code>,
           <code>Days</code> or <code>per Unit</code> start as Average. Click a pill to change it. These averages are unweighted:
-          for a weighted close rate, compare Units Sold with Leads.</div></details>
+          for a true margin or rate, build a calculation such as <code>SUM([Profit ($)]) / SUM([Sales ($)])</code>.</div></details>
         <details><summary>Can I build ratios, margins or shares of total?</summary><div>Yes. Click <b>f(x) New calculation</b>
           (below the measures, or next to Values). Pick a template such as Ratio, Rate %, Difference or Share of total and
-          choose two measures, or type a formula like <code>SUM([Gross Profit ($)]) / SUM([Revenue ($)])</code>. A live preview
+          choose two measures, or type a formula like <code>SUM([Profit ($)]) / SUM([Sales ($)])</code>. A live preview
           shows the result per group as you type. The formula is worked out from the aggregates of every cell, bar, subtotal
           and total, so a margin is always total profit over total revenue, never an average of row margins.
           <code>TOTAL( )</code> gives the grand total in view, for shares; <code>ROUND</code>, <code>ABS</code> and
@@ -238,7 +238,7 @@
     <span class="credit">DataWise Academy</span>
     <span>DWA42 {{VERSION}} · updated {{UPDATED}}</span>
     <span><a href="https://github.com/{{REPO}}">Source on GitHub</a></span>
-    <p class="small">Example data is fictional: every dealer, figure and trend is made up for practice.
+    <p class="small">Example data is fictional: every customer, product, figure and trend is made up for practice.
       Charts by plotly.js (MIT licence). Why 42? In Douglas Adams' <i>Hitchhiker's Guide to the Galaxy</i>, it is the answer to the ultimate question.</p>
   </div>
 </footer>
