@@ -206,7 +206,7 @@
           and it does not send your data anywhere. The source code is public on <a href="https://github.com/{{REPO}}">GitHub</a>.</div></details>
         <details><summary>Which CSV files work?</summary><div>Any table with a header row: comma, semicolon, tab or pipe separated,
           exported from Excel, a till or e-commerce system, or a database. Numbers become measures, text and dates become dimensions.
-          Tens of thousands of rows are fine; hundreds of thousands work, just more slowly.</div></details>
+          Hundreds of thousands of rows are quick; up to about 2 million rows (a 400 MB file) work, more slowly. Bigger files are refused with a message: filter or aggregate them first.</div></details>
         <details><summary>Why do some measures start as Average instead of Sum?</summary><div>Summing prices, rates or scores means nothing,
           so fields named like <code>Price</code>, <code>(%)</code>, <code>Rate</code>, <code>Share</code>, <code>Score</code>,
           <code>Days</code> or <code>per Unit</code> start as Average. Click a pill to change it. These averages are unweighted:

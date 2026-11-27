@@ -916,11 +916,22 @@
   function hideLoading() { $('#loading').hidden = true; }
   const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
 
+  // A browser tab holds about 4 GB; a parsed CSV takes roughly ten times its size on disk
+  // (2 million rows / 324 MB used 3.2 GB in Chrome). Text over ~512 MB cannot even be decoded.
+  const MAX_CSV_MB = 400;
+  const megabytes = (bytes) => (bytes / 1e6 >= 10 ? Math.round(bytes / 1e6).toLocaleString() : (bytes / 1e6).toFixed(1)) + ' MB';
+  const tooBigMessage = (file) => `${file.name} is ${megabytes(file.size)}; DWA42 handles up to about ${MAX_CSV_MB} MB (around 2 million rows). ` +
+    'Filter or aggregate it first (one year, one region, or monthly totals), or split it into smaller files.';
+
   async function loadCSVFile(file) {
+    if (file.size > MAX_CSV_MB * 1e6) { toast(tooBigMessage(file), 'error'); SFX.play('error'); return; }
     showLoading('Loading ' + file.name);
     await nextFrame();
     try {
-      const text = T.decode(await file.arrayBuffer());
+      const buffer = await file.arrayBuffer();
+      const text = T.decode(buffer);
+      // Backstop: past the browser's string limit, decoding returns '' instead of failing.
+      if (!text && buffer.byteLength > 1e6) throw new Error(tooBigMessage(file));
       await nextFrame();
       setDataset(T.fromCSV(text, file.name));
     } catch (e) {
@@ -1096,7 +1107,8 @@
     t.className = 'toast' + (kind === 'error' ? ' error' : '');
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (t.hidden = true), kind === 'error' ? 5000 : 2800);
+    // Long enough to read: about 60 ms per character, at least 2.8 s (5 s for errors), at most 14 s. A click closes it.
+    toastTimer = setTimeout(() => (t.hidden = true), Math.min(14000, Math.max(kind === 'error' ? 5000 : 2800, msg.length * 60)));
   }
 
   /* ========================================================= calculations */
@@ -1564,6 +1576,7 @@
       else if (e.key === 'Enter' && a.matches('.pill[data-pill]')) { pillMenu(a); e.preventDefault(); }
     });
 
+    $('#toast').addEventListener('click', () => { clearTimeout(toastTimer); $('#toast').hidden = true; });
     $('#fieldSearch').addEventListener('input', (e) => { S.fieldSearch = e.target.value; renderFields(); });
 
     // Native file drop anywhere: .csv -> data, .css -> theme, .json -> saved game

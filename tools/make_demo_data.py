@@ -18,11 +18,20 @@ Stories built into the data, for workshop exercises:
   * Prices rise about 4 % a year.
 
 Writes src/samples/retail-sales.csv and src/samples/demo-data.js.
+
+Large test files (same columns and stories, more customers and orders), streamed
+to disk so memory stays flat; they are not part of the build or of Git:
+
+    python3 tools/make_demo_data.py --rows 5000000 [--out path.csv]
+    # default: ~/DWA42-test-data/retail-sales-5M.csv
 """
+import bisect
 import csv
 import io
 import json
 import random
+import sys
+import time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -145,24 +154,30 @@ def discount_for(cat, sub, region, segment, d, bf, qty):
     return random.choice([0.0] * 7 + [0.1, 0.15, 0.2])
 
 
-def main():
+def generate(scale=1.0, n_customers=1400):
+    """Yield order lines as dicts. scale multiplies orders per day; the demo uses 1."""
     customers = []
     city_pairs = [(c, w) for c, (_, _, w) in CITIES.items()]
-    for k in range(1400):
+    for k in range(n_customers):
         customers.append(dict(id=f"CU-{10001 + k}", city=pick(city_pairs), segment=pick(SEGMENTS),
                               loyalty=random.paretovariate(2.2)))
-    cust_pairs = [(c, c["loyalty"]) for c in customers]
+    # Cumulative weights + bisect: the same draw as pick() over (customer, loyalty), in O(log n).
+    cust_cum, acc = [], 0.0
+    for c in customers:
+        acc += c["loyalty"]
+        cust_cum.append(acc)
+    id_width = 6 if scale == 1.0 else 8
 
-    rows, n_orders = [], 0
+    n_orders = 0
     d = START
     while d <= END:
         years = (d - START).days / 365.25
         bf = black_friday_week(d)
-        lam = ORDERS_PER_DAY * (1.12 ** years) * MONTH_SEASON[d.month] * (1.15 if d.weekday() >= 5 else 1.0) * (2.2 if bf else 1.0)
+        lam = scale * ORDERS_PER_DAY * (1.12 ** years) * MONTH_SEASON[d.month] * (1.15 if d.weekday() >= 5 else 1.0) * (2.2 if bf else 1.0)
         n_today = max(0, round(random.gauss(lam, lam ** 0.5)))
         for _ in range(n_today):
             n_orders += 1
-            cust = pick(cust_pairs)
+            cust = customers[min(len(customers) - 1, bisect.bisect_left(cust_cum, random.random() * cust_cum[-1]))]
             region, state, _ = CITIES[cust["city"]]
             channel = pick(channel_mix(d))
             if channel == "Store":
@@ -171,7 +186,7 @@ def main():
                 ship_mode = pick([(m, w) for m, w, _ in SHIP])
                 lo, hi = next(r for m, _, r in SHIP if m == ship_mode)
                 days = random.randint(lo, hi)
-            order_id = f"R-{d.year}-{n_orders:06d}"
+            order_id = f"R-{d.year}-{n_orders:0{id_width}d}"
             lines = pick([(1, 0.5), (2, 0.28), (3, 0.14), (4, 0.08)])
             for _ in range(lines):
                 cat = pick([(c, w) for c, (w, _) in CATALOG.items()])
@@ -196,7 +211,7 @@ def main():
                 p_return = 0.04 + (0.03 if channel != "Store" else 0) + (0.2 if sub == "Shoes" and channel != "Store" else 0) \
                     + (0.05 if cat == "Apparel" and channel != "Store" else 0)
                 returned = random.random() < p_return
-                rows.append({
+                yield {
                     "Order ID": order_id,
                     "Order Date": d.isoformat(),
                     "Ship Date": (d + timedelta(days=days)).isoformat(),
@@ -218,9 +233,12 @@ def main():
                     "Profit ($)": f"{profit:.2f}",
                     "Returned": "Yes" if returned else "No",
                     "Returned Units": qty if returned else 0,
-                })
+                }
         d += timedelta(days=1)
 
+
+def write_demo():
+    rows = list(generate())
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()), lineterminator="\n")
     w.writeheader()
@@ -237,8 +255,38 @@ def main():
         "window.DWA42_DEMO_CSV = " + json.dumps(text) + ";\n",
         encoding="utf-8",
     )
-    print(f"{len(rows)} demo rows, {n_orders} orders, {len(customers)} customers -> {OUT / NAME} ({len(text) / 1e6:.2f} MB)")
+    orders = len({r["Order ID"] for r in rows})
+    print(f"{len(rows)} demo rows, {orders} orders -> {OUT / NAME} ({len(text) / 1e6:.2f} MB)")
+
+
+def write_big(n_rows, out):
+    """Stream exactly n_rows order lines to out (a little volume is cut from 31 December)."""
+    scale = n_rows / 6420 * 1.004   # about 6,420 lines per unit of scale; a 0.4 % margin, cut on 31 Dec
+    out.parent.mkdir(parents=True, exist_ok=True)
+    t0, k = time.time(), 0
+    with out.open("w", encoding="utf-8", newline="") as fh:
+        w = None
+        for row in generate(scale=scale, n_customers=max(1400, int(1400 * scale ** 0.75))):
+            if w is None:
+                w = csv.DictWriter(fh, fieldnames=list(row.keys()), lineterminator="\n")
+                w.writeheader()
+            w.writerow(row)
+            k += 1
+            if k % 500000 == 0:
+                print(f"  {k:,} rows, {time.time() - t0:.0f} s", flush=True)
+            if k >= n_rows:
+                break
+    print(f"{k:,} rows -> {out} ({out.stat().st_size / 1e6:.0f} MB, {time.time() - t0:.0f} s)")
+
+
+def main(argv):
+    if "--rows" not in argv:
+        return write_demo()
+    n = int(float(argv[argv.index("--rows") + 1]))
+    label = f"{n // 1_000_000}M" if n % 1_000_000 == 0 else f"{n // 1000}k" if n % 1000 == 0 else str(n)
+    out = Path(argv[argv.index("--out") + 1]).expanduser() if "--out" in argv else Path.home() / "DWA42-test-data" / f"retail-sales-{label}.csv"
+    write_big(n, out)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
