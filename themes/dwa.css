@@ -1,0 +1,19 @@
+/* DWA42 theme: DWA (default, light) */
+:root {
+  --dwa42-theme-name: "DWA";
+  --dwa42-font-family: "Montserrat", Arial, sans-serif;
+  --dwa42-title-font-family: "Montserrat", Arial, sans-serif;
+  --dwa42-font-size: 13px;
+  --dwa42-title-font-size: 16px;
+  --dwa42-text-color: #1d1d1b;
+  --dwa42-muted-color: #5c5c5a;
+  --dwa42-background: #ffffff;
+  --dwa42-plot-background: #ffffff;
+  --dwa42-grid-color: #ebe9e5;
+  --dwa42-palette: #d96f00, #176c44, #8e5ab8, #c4453a, #00908a, #a68400, #c2477f, #5f8a00;
+  --dwa42-sequential: #fff3e6, #9a4d00;
+  --dwa42-table-header-background: #1d1d1b;
+  --dwa42-table-header-color: #ffffff;
+  --dwa42-table-border-color: #e5e2dc;
+  --dwa42-table-total-background: #fff3e6;
+}

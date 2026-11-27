@@ -1,7 +1,7 @@
-/* QX42 - chart builder: maps shelves to Plotly figures (or KPI tiles). */
+/* DWA42 - chart builder: maps shelves to Plotly figures (or KPI tiles). */
 (function () {
   'use strict';
-  const T = (window.QX42 = window.QX42 || {});
+  const T = (window.DWA42 = window.DWA42 || {});
 
   const MAX_SUBPLOTS = 24;
   const MAX_SERIES = 8;
@@ -9,7 +9,7 @@
   const OTHER = '\u0002Other';
 
   const MARKS = [
-    { id: 'auto', label: 'Auto', tip: 'Let QX42 pick the best view for the fields on the shelves' },
+    { id: 'auto', label: 'Auto', tip: 'Let DWA42 pick the best view for the fields on the shelves' },
     { id: 'table', label: 'Table', tip: 'Pivot table: ROWS x COLUMNS, aggregated VALUES' },
     { id: 'bar', label: 'Bar', tip: 'Bars per category (COLUMNS = vertical, ROWS only = horizontal). Extra ROWS = small multiples' },
     { id: 'stacked', label: 'Stack', tip: 'Stacked bars, split by the COLOR field' },

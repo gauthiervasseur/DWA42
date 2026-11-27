@@ -1,19 +1,19 @@
-/* QX42 theme: ARCADE (retro) */
+/* DWA42 theme: ARCADE (retro) */
 :root {
-  --qx42-theme-name: "Arcade";
-  --qx42-font-family: "VT323", "Courier New", monospace;
-  --qx42-title-font-family: "Press Start 2P", "VT323", monospace;
-  --qx42-font-size: 19px;
-  --qx42-title-font-size: 12px;
-  --qx42-text-color: #f0efec;
-  --qx42-muted-color: #b9b2dd;
-  --qx42-background: #120b2e;
-  --qx42-plot-background: #120b2e;
-  --qx42-grid-color: #2f2660;
-  --qx42-palette: #3987e5, #d95926, #199e70, #c98500, #d55181, #008300, #9085e9, #e66767;
-  --qx42-sequential: #1d3a6e, #b7d3f6;
-  --qx42-table-header-background: #1f1550;
-  --qx42-table-header-color: #ffd400;
-  --qx42-table-border-color: #33296b;
-  --qx42-table-total-background: #1a1145;
+  --dwa42-theme-name: "Arcade";
+  --dwa42-font-family: "VT323", "Courier New", monospace;
+  --dwa42-title-font-family: "Press Start 2P", "VT323", monospace;
+  --dwa42-font-size: 19px;
+  --dwa42-title-font-size: 12px;
+  --dwa42-text-color: #f0efec;
+  --dwa42-muted-color: #b9b2dd;
+  --dwa42-background: #120b2e;
+  --dwa42-plot-background: #120b2e;
+  --dwa42-grid-color: #2f2660;
+  --dwa42-palette: #3987e5, #d95926, #199e70, #c98500, #d55181, #008300, #9085e9, #e66767;
+  --dwa42-sequential: #1d3a6e, #b7d3f6;
+  --dwa42-table-header-background: #1f1550;
+  --dwa42-table-header-color: #ffd400;
+  --dwa42-table-border-color: #33296b;
+  --dwa42-table-total-background: #1a1145;
 }

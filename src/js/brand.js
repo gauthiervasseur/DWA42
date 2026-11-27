@@ -1,31 +1,37 @@
-/* QX42 - INFINITI brand marks, inline so the single-file build needs no image files.
- * Paths from infiniti/assets/infiniti-logo-*.svg and infiniti-emblem-*.svg; they
- * paint in currentColor, so CSS picks white on navy or navy on white. */
+/* DWA42 - DataWise Academy brand marks, inline so the single-file build needs no image files.
+ * The emblem is the DWA bridge in its orange sun, redrawn as SVG from res/logo/dwa.png
+ * (the orange disc is #FF9100). The bridge paints in currentColor, so CSS picks white
+ * on the black bar or black on a light surface. */
 (function () {
   'use strict';
-  const T = (window.QX42 = window.QX42 || {});
+  const T = (window.DWA42 = window.DWA42 || {});
 
-  const EMBLEM_PATH = 'm580.21 5.9374c-114.06 0-206.04 48.386-206.04 105.73 0 32.188 37.969 57.344 95.26 71.615l98.906-119.01h11.875l-85.99 173.39c-92.969-17.24-160.16-60.677-160.16-114.06 0-68.281 110.21-123.59 246.15-123.59 136.3 0 246.51 55.312 246.51 123.59 0 53.386-67.187 96.823-160.47 114.06l-86.042-173.39h13.177l99.01 119.01c56.25-14.271 94.219-39.427 94.219-71.615 0-57.344-92.24-105.73-206.41-105.73z';
-  const WORD_PATHS = [
-    'm0 361.25h16.927v92.812h-16.927z',
-    'm504.11 361.25h17.188v92.812h-17.188z',
-    'm329.11 454.06v-92.812h70.104v12.292h-53.177v28.177h37.969v13.229h-37.969v39.115z',
-    'm989.69 454.06v-80.521h-31.979v-12.292h81.042v12.292h-32.136v80.521z',
-    'm834.58 361.25h17.864v92.812h-17.864z',
-    'm1143.9 361.25h16.927v92.812h-16.927z',
-    'm706.25 454.06-53.958-66.302v66.302h-15.885v-92.812h12.969l53.958 65.625v-65.625h16.094v92.812z',
-    'm202.14 454.06-53.281-66.302v66.302h-16.927v-92.812h12.917l54.219 65.625v-65.625h15.99v92.812z',
-  ];
+  const VIEWBOX = '70 50 698 880';
+  const TOWER = 'M316 57H344V90H493V57H521V90L532 940H306ZM357 281V198A42 42 0 0 1 399 156H442A42 42 0 0 1 484 198V281A12 12 0 0 1 472 293H369A12 12 0 0 1 357 281ZM357 492V409A42 42 0 0 1 399 367H442A42 42 0 0 1 484 409V492A12 12 0 0 1 472 504H369A12 12 0 0 1 357 492ZM357 756V631A42 42 0 0 1 399 589H442A42 42 0 0 1 484 631V756A12 12 0 0 1 472 768H369A12 12 0 0 1 357 756ZM357 940V910A63.5 63.5 0 0 1 484 910V940Z';
+  const CABLES = 'M318 92C296 260 205 560 106 732 M314 228L249 432V905M249 462L185 612V870M185 640L128 752V800 M520 92C542 260 633 560 732 732 M524 228L589 432V905M589 462L653 612V870M653 640L710 752V800';
+  let uid = 0;
 
-  const emblem = `<svg class="inf-emblem" viewBox="330 0 500 195" fill="currentColor" aria-hidden="true"><path d="${EMBLEM_PATH}"/></svg>`;
-  const logo = `<svg class="inf-logo" viewBox="0 0 1160.8 454.06" fill="currentColor" role="img" aria-label="INFINITI"><path d="${EMBLEM_PATH}"/>${WORD_PATHS.map((d) => `<path d="${d}"/>`).join('')}</svg>`;
+  /** The emblem; each copy gets its own clip id so several can share a page. */
+  function emblemSVG(cls, bridge) {
+    const id = 'dwaClip' + (++uid);
+    return `<svg class="${cls}" viewBox="${VIEWBOX}" aria-hidden="true">` +
+      `<defs><clipPath id="${id}"><circle cx="419" cy="590" r="338"/><rect width="838" height="590"/></clipPath></defs>` +
+      `<circle cx="419" cy="590" r="338" fill="#ff9100"/>` +
+      `<g clip-path="url(#${id})" fill="${bridge}"><path fill-rule="evenodd" d="${TOWER}"/>` +
+      `<path d="${CABLES}" fill="none" stroke="${bridge}" stroke-width="16"/></g></svg>`;
+  }
 
-  // App icon: navy tile, white emblem, taupe 42.
-  const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#020b24"/>` +
-    `<svg x="7" y="9" width="50" height="19.5" viewBox="330 0 500 195"><path fill="#ffffff" d="${EMBLEM_PATH}"/></svg>` +
-    `<text x="32" y="55" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="1" fill="#b0a591">42</text></svg>`;
+  // App icon: black tile, white bridge in the orange sun, orange 42.
+  const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#161616"/>` +
+    `<svg x="13" y="4" width="38" height="38" viewBox="${VIEWBOX}">` + emblemSVG('', '#ffffff').replace(/^<svg[^>]*>/, '') +
+    `<text x="32" y="60" text-anchor="middle" font-family="Montserrat, Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ff9100">42</text></svg>`;
 
-  T.Brand = { emblem, logo, icon, iconURL: 'data:image/svg+xml,' + encodeURIComponent(icon) };
+  T.Brand = {
+    get emblem() { return emblemSVG('dwa-emblem', 'currentColor'); },
+    get logo() { return emblemSVG('dwa-logo', 'currentColor'); },
+    icon,
+    iconURL: 'data:image/svg+xml,' + encodeURIComponent(icon),
+  };
 
   function mount() {
     document.querySelectorAll('[data-brand]').forEach((el) => { el.innerHTML = T.Brand[el.dataset.brand] || ''; });

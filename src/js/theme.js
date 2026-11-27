@@ -1,106 +1,107 @@
-/* QX42 - visualization themes loaded from a plain CSS file.
+/* DWA42 - visualization themes loaded from a plain CSS file.
  *
- * A theme is ordinary CSS. QX42 reads custom properties named --qx42-*
+ * A theme is ordinary CSS. DWA42 reads custom properties named --dwa42-*
  * (from any rule), plus plain font-family / color / background on :root,
- * html, body or .qx42 as fallbacks. Theme files that use the older
- * --crossfoot-* names load too (they are read as --qx42-*). @import and @font-face rules are
+ * html, body or .dwa42 as fallbacks. Theme files that use the older
+ * --qx42-* and --crossfoot-* names load too (they are read as --dwa42-*). @import and @font-face rules are
  * injected into the page so web fonts load.
  */
 (function () {
   'use strict';
-  const T = (window.QX42 = window.QX42 || {});
+  const T = (window.DWA42 = window.DWA42 || {});
 
-  // Default: the INFINITI theme, from styles/infiniti.css (the Infiniti slide language):
-  // navy #020B24 ink, white ground, navy table headers, warm grey totals, Infiniti
-  // Brand when installed, else Helvetica Neue / Arial. The categorical palette leads
-  // with Infiniti blue and a chromatic taupe (bronze); brand taupe itself reads as
-  // grey in charts. Both palettes pass the dataviz validator (lightness band,
+  // Default: the DWA theme, from styles/dwa.css: black ink on white, black table
+  // headers, cream #FFF3E6 totals, Montserrat (embedded in DWA42.html, so it shows
+  // on every computer). No blue: the categorical palette leads with the brand orange
+  // (deepened to #D96F00 so marks keep 3:1 on white) and the DWA deep green #176C44,
+  // then purple, red, teal, gold, rose and olive. The heat ramp is one orange hue,
+  // cream to deep orange. Both palettes pass the dataviz validator (lightness band,
   // chroma floor, adjacent CVD separation, normal-vision floor, 3:1 contrast).
-  // INFINITI Night is its dark twin on the navy ground, same hue per slot.
-  const INFINITI = `/* QX42 theme: INFINITI (default, light) */
+  // DWA Night is its dark twin on charcoal, same hue per slot.
+  const DWA = `/* DWA42 theme: DWA (default, light) */
 :root {
-  --qx42-theme-name: "INFINITI";
-  --qx42-font-family: "Infiniti Brand", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --qx42-title-font-family: "Infiniti Brand", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --qx42-font-size: 13px;
-  --qx42-title-font-size: 16px;
-  --qx42-text-color: #020b24;
-  --qx42-muted-color: #5c6170;
-  --qx42-background: #ffffff;
-  --qx42-plot-background: #ffffff;
-  --qx42-grid-color: #e6e3dc;
-  --qx42-palette: #2b5ea7, #b07c2e, #c2477f, #6f7d2c, #8e5aa8, #1e8a5e, #3a9bc4, #d0533f;
-  --qx42-sequential: #edece8, #041e42;
-  --qx42-table-header-background: #020b24;
-  --qx42-table-header-color: #ffffff;
-  --qx42-table-border-color: #e2ded6;
-  --qx42-table-total-background: #f4f2ee;
+  --dwa42-theme-name: "DWA";
+  --dwa42-font-family: "Montserrat", Arial, sans-serif;
+  --dwa42-title-font-family: "Montserrat", Arial, sans-serif;
+  --dwa42-font-size: 13px;
+  --dwa42-title-font-size: 16px;
+  --dwa42-text-color: #1d1d1b;
+  --dwa42-muted-color: #5c5c5a;
+  --dwa42-background: #ffffff;
+  --dwa42-plot-background: #ffffff;
+  --dwa42-grid-color: #ebe9e5;
+  --dwa42-palette: #d96f00, #176c44, #8e5ab8, #c4453a, #00908a, #a68400, #c2477f, #5f8a00;
+  --dwa42-sequential: #fff3e6, #9a4d00;
+  --dwa42-table-header-background: #1d1d1b;
+  --dwa42-table-header-color: #ffffff;
+  --dwa42-table-border-color: #e5e2dc;
+  --dwa42-table-total-background: #fff3e6;
 }
 `;
 
-  const INFINITI_NIGHT = `/* QX42 theme: INFINITI NIGHT (dark) */
+  const DWA_NIGHT = `/* DWA42 theme: DWA NIGHT (dark) */
 :root {
-  --qx42-theme-name: "INFINITI Night";
-  --qx42-font-family: "Infiniti Brand", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --qx42-title-font-family: "Infiniti Brand", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --qx42-font-size: 13px;
-  --qx42-title-font-size: 16px;
-  --qx42-text-color: #f4f2ee;
-  --qx42-muted-color: #a9adba;
-  --qx42-background: #020b24;
-  --qx42-plot-background: #020b24;
-  --qx42-grid-color: #1a2440;
-  --qx42-palette: #5b8fd6, #b8873f, #d06a95, #8f9c40, #a07fc0, #2f9e6c, #3b98d9, #e0684f;
-  --qx42-sequential: #0f1a35, #cfc5b3;
-  --qx42-table-header-background: #b0a591;
-  --qx42-table-header-color: #020b24;
-  --qx42-table-border-color: #1f2a47;
-  --qx42-table-total-background: #0c1530;
+  --dwa42-theme-name: "DWA Night";
+  --dwa42-font-family: "Montserrat", Arial, sans-serif;
+  --dwa42-title-font-family: "Montserrat", Arial, sans-serif;
+  --dwa42-font-size: 13px;
+  --dwa42-title-font-size: 16px;
+  --dwa42-text-color: #f5f5f4;
+  --dwa42-muted-color: #a8a8a6;
+  --dwa42-background: #1c1c1c;
+  --dwa42-plot-background: #1c1c1c;
+  --dwa42-grid-color: #2e2e2e;
+  --dwa42-palette: #e07e00, #1f9a72, #a07fc0, #e0684f, #10a39c, #ab8e18, #d06a95, #6f9e1a;
+  --dwa42-sequential: #2b2117, #ffb04c;
+  --dwa42-table-header-background: #ff9100;
+  --dwa42-table-header-color: #1d1d1b;
+  --dwa42-table-border-color: #383838;
+  --dwa42-table-total-background: #262626;
 }
 `;
 
-  const ARCADE = `/* QX42 theme: ARCADE (retro) */
+  const ARCADE = `/* DWA42 theme: ARCADE (retro) */
 :root {
-  --qx42-theme-name: "Arcade";
-  --qx42-font-family: "VT323", "Courier New", monospace;
-  --qx42-title-font-family: "Press Start 2P", "VT323", monospace;
-  --qx42-font-size: 19px;
-  --qx42-title-font-size: 12px;
-  --qx42-text-color: #f0efec;
-  --qx42-muted-color: #b9b2dd;
-  --qx42-background: #120b2e;
-  --qx42-plot-background: #120b2e;
-  --qx42-grid-color: #2f2660;
-  --qx42-palette: #3987e5, #d95926, #199e70, #c98500, #d55181, #008300, #9085e9, #e66767;
-  --qx42-sequential: #1d3a6e, #b7d3f6;
-  --qx42-table-header-background: #1f1550;
-  --qx42-table-header-color: #ffd400;
-  --qx42-table-border-color: #33296b;
-  --qx42-table-total-background: #1a1145;
+  --dwa42-theme-name: "Arcade";
+  --dwa42-font-family: "VT323", "Courier New", monospace;
+  --dwa42-title-font-family: "Press Start 2P", "VT323", monospace;
+  --dwa42-font-size: 19px;
+  --dwa42-title-font-size: 12px;
+  --dwa42-text-color: #f0efec;
+  --dwa42-muted-color: #b9b2dd;
+  --dwa42-background: #120b2e;
+  --dwa42-plot-background: #120b2e;
+  --dwa42-grid-color: #2f2660;
+  --dwa42-palette: #3987e5, #d95926, #199e70, #c98500, #d55181, #008300, #9085e9, #e66767;
+  --dwa42-sequential: #1d3a6e, #b7d3f6;
+  --dwa42-table-header-background: #1f1550;
+  --dwa42-table-header-color: #ffd400;
+  --dwa42-table-border-color: #33296b;
+  --dwa42-table-total-background: #1a1145;
 }
 `;
 
-  const CORPORATE = `/* QX42 theme: CORPORATE (light) */
+  const CORPORATE = `/* DWA42 theme: CORPORATE (light) */
 :root {
-  --qx42-theme-name: "Corporate";
-  --qx42-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --qx42-title-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --qx42-font-size: 13px;
-  --qx42-text-color: #0b0b0b;
-  --qx42-muted-color: #52514e;
-  --qx42-background: #fcfcfb;
-  --qx42-plot-background: #fcfcfb;
-  --qx42-grid-color: #e6e5e0;
-  --qx42-palette: #2a78d6, #eb6834, #1baf7a, #eda100, #e87ba4, #008300, #6250d6, #e34948;
-  --qx42-sequential: #cde2fb, #104281;
-  --qx42-table-header-background: #f0efec;
-  --qx42-table-header-color: #0b0b0b;
-  --qx42-table-border-color: #e6e5e0;
-  --qx42-table-total-background: #f5f4f1;
+  --dwa42-theme-name: "Corporate";
+  --dwa42-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --dwa42-title-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --dwa42-font-size: 13px;
+  --dwa42-text-color: #0b0b0b;
+  --dwa42-muted-color: #52514e;
+  --dwa42-background: #fcfcfb;
+  --dwa42-plot-background: #fcfcfb;
+  --dwa42-grid-color: #e6e5e0;
+  --dwa42-palette: #2a78d6, #eb6834, #1baf7a, #eda100, #e87ba4, #008300, #6250d6, #e34948;
+  --dwa42-sequential: #cde2fb, #104281;
+  --dwa42-table-header-background: #f0efec;
+  --dwa42-table-header-color: #0b0b0b;
+  --dwa42-table-border-color: #e6e5e0;
+  --dwa42-table-total-background: #f5f4f1;
 }
 `;
 
-  const PRESETS = { INFINITI, 'INFINITI Night': INFINITI_NIGHT, Corporate: CORPORATE, Arcade: ARCADE };
+  const PRESETS = { DWA, 'DWA Night': DWA_NIGHT, Corporate: CORPORATE, Arcade: ARCADE };
 
   /* ----------------------------------------------------------- color utils */
 
@@ -144,7 +145,7 @@
 
   /* --------------------------------------------------------------- parsing */
 
-  const BASE_SELECTORS = /^(:root|html|body|\.qx42|\.qx42-theme|\*)$/;
+  const BASE_SELECTORS = /^(:root|html|body|\.dwa42|\.dwa42-theme|\.qx42|\*)$/;
 
   function parse(cssText) {
     const warnings = [];
@@ -152,7 +153,7 @@
     // Strip comments first, then pull out @import rules. URLs may contain ';'
     // (Google Fonts: "wght@400;600"), so match the quoted/url() part as a unit.
     const body = cssText
-      .replace(/--crossfoot-/g, '--qx42-')
+      .replace(/--(?:crossfoot|qx42)-/g, '--dwa42-')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/@import\s+(?:url\(\s*(['"]?)([^'")]*)\1\s*\)|(['"])(.*?)\3)[^;]*;/gi, (m, q1, u1, q2, u2) => {
         imports.push(u1 || u2); return '';
@@ -172,10 +173,10 @@
       const base = rule.selectorText.split(',').some((s) => BASE_SELECTORS.test(s.trim()));
       for (let k = 0; k < rule.style.length; k++) {
         const p = rule.style[k];
-        if (p.startsWith('--qx42-') || base) vars[p] = rule.style.getPropertyValue(p).trim();
+        if (p.startsWith('--dwa42-') || base) vars[p] = rule.style.getPropertyValue(p).trim();
       }
     }
-    const d = resolve({}); // defaults (from INFINITI) for anything not given
+    const d = resolve({}); // defaults (from DWA) for anything not given
     const get = (...names) => { for (const n of names) if (vars[n]) return vars[n]; return null; };
     const color = (v, fallback, label) => {
       if (!v) return fallback;
@@ -185,21 +186,21 @@
     };
 
     const t = {};
-    t.name = unquote(get('--qx42-theme-name')) || 'Custom';
-    t.fontFamily = get('--qx42-font-family', 'font-family') || d.fontFamily;
-    t.titleFontFamily = get('--qx42-title-font-family') || t.fontFamily;
-    t.fontSize = parseFloat(get('--qx42-font-size', 'font-size')) || (vars['--qx42-font-family'] || vars['font-family'] ? 13 : d.fontSize);
-    t.titleFontSize = parseFloat(get('--qx42-title-font-size')) || Math.round(t.fontSize * 1.15);
-    t.background = color(get('--qx42-background', 'background-color', 'background'), d.background, 'BACKGROUND');
-    t.text = color(get('--qx42-text-color', 'color'), luminance(t.background) > 0.4 ? '#0b0b0b' : '#f0efec', 'Text color');
-    t.muted = color(get('--qx42-muted-color'), mix(t.text, t.background, 0.35), 'Muted color');
-    t.plotBackground = color(get('--qx42-plot-background'), t.background, 'Plot background');
-    t.grid = color(get('--qx42-grid-color'), mix(t.background, t.text, 0.14), 'Grid color');
+    t.name = unquote(get('--dwa42-theme-name')) || 'Custom';
+    t.fontFamily = get('--dwa42-font-family', 'font-family') || d.fontFamily;
+    t.titleFontFamily = get('--dwa42-title-font-family') || t.fontFamily;
+    t.fontSize = parseFloat(get('--dwa42-font-size', 'font-size')) || (vars['--dwa42-font-family'] || vars['font-family'] ? 13 : d.fontSize);
+    t.titleFontSize = parseFloat(get('--dwa42-title-font-size')) || Math.round(t.fontSize * 1.15);
+    t.background = color(get('--dwa42-background', 'background-color', 'background'), d.background, 'BACKGROUND');
+    t.text = color(get('--dwa42-text-color', 'color'), luminance(t.background) > 0.4 ? '#0b0b0b' : '#f0efec', 'Text color');
+    t.muted = color(get('--dwa42-muted-color'), mix(t.text, t.background, 0.35), 'Muted color');
+    t.plotBackground = color(get('--dwa42-plot-background'), t.background, 'Plot background');
+    t.grid = color(get('--dwa42-grid-color'), mix(t.background, t.text, 0.14), 'Grid color');
 
     let palette = [];
-    const list = get('--qx42-palette');
+    const list = get('--dwa42-palette');
     if (list) palette = splitList(list);
-    for (let k = 1; k <= 12; k++) { const c = vars['--qx42-color-' + k]; if (c) palette[k - 1] = c; }
+    for (let k = 1; k <= 12; k++) { const c = vars['--dwa42-color-' + k]; if (c) palette[k - 1] = c; }
     palette = palette.filter((c) => {
       if (toRGB(c)) return true;
       warnings.push('Ignored palette color "' + c + '"'); return false;
@@ -209,34 +210,34 @@
     t.palette = palette.slice(0, 8);
     t.other = mix(t.background, t.text, 0.45);
 
-    const seq = get('--qx42-sequential');
+    const seq = get('--dwa42-sequential');
     const seqList = seq ? splitList(seq).filter((c) => toRGB(c)) : [];
     t.sequential = seqList.length >= 2 ? seqList : [mix(t.background, t.palette[0], 0.15), t.palette[0]];
 
-    t.tableHeaderBackground = color(get('--qx42-table-header-background'), mix(t.background, t.text, 0.07), 'Table header background');
-    t.tableHeaderText = color(get('--qx42-table-header-color'), t.text, 'Table header color');
-    t.tableBorder = color(get('--qx42-table-border-color'), t.grid, 'Table border color');
-    t.tableTotalBackground = color(get('--qx42-table-total-background'), mix(t.background, t.text, 0.04), 'Table total background');
+    t.tableHeaderBackground = color(get('--dwa42-table-header-background'), mix(t.background, t.text, 0.07), 'Table header background');
+    t.tableHeaderText = color(get('--dwa42-table-header-color'), t.text, 'Table header color');
+    t.tableBorder = color(get('--dwa42-table-border-color'), t.grid, 'Table border color');
+    t.tableTotalBackground = color(get('--dwa42-table-total-background'), mix(t.background, t.text, 0.04), 'Table total background');
 
     const fontCss = imports.map((u) => '@import url("' + u + '");').join('\n') + '\n' + fontFaces.join('\n');
     return { theme: t, fontCss, warnings };
   }
 
-  // Defaults for anything a custom theme leaves out: the INFINITI theme's values.
+  // Defaults for anything a custom theme leaves out: the DWA theme's values.
   let DEFAULTS = null;
   function resolve() {
     if (DEFAULTS) return DEFAULTS;
     DEFAULTS = {
-      fontFamily: '"Infiniti Brand", "Helvetica Neue", Helvetica, Arial, sans-serif', fontSize: 13, background: '#ffffff',
-      palette: ['#2b5ea7', '#b07c2e', '#c2477f', '#6f7d2c', '#8e5aa8', '#1e8a5e', '#3a9bc4', '#d0533f'],
+      fontFamily: '"Montserrat", Arial, sans-serif', fontSize: 13, background: '#ffffff',
+      palette: ['#d96f00', '#176c44', '#8e5ab8', '#c4453a', '#00908a', '#a68400', '#c2477f', '#5f8a00'],
     };
     return DEFAULTS;
   }
 
   /** Inject the theme's web fonts and expose its values as CSS variables on `el`. */
   function apply(parsed, el) {
-    let style = document.getElementById('qx42-theme-fonts');
-    if (!style) { style = document.createElement('style'); style.id = 'qx42-theme-fonts'; document.head.appendChild(style); }
+    let style = document.getElementById('dwa42-theme-fonts');
+    if (!style) { style = document.createElement('style'); style.id = 'dwa42-theme-fonts'; document.head.appendChild(style); }
     style.textContent = parsed.fontCss;
     const t = parsed.theme;
     const s = el.style;
@@ -260,32 +261,32 @@
 
   /** Serialize a resolved theme back to a CSS file (used for "download template"). */
   function toCSS(t) {
-    return `/* QX42 visualization theme.
- * Load it with THEME CSS in QX42. Every variable is optional.
+    return `/* DWA42 visualization theme.
+ * Load it with THEME CSS in DWA42. Every variable is optional.
  * Web fonts: add @import url("https://fonts.googleapis.com/...") or @font-face rules at the top.
  */
 :root {
-  --qx42-theme-name: "${t.name}";
-  --qx42-font-family: ${t.fontFamily};
-  --qx42-title-font-family: ${t.titleFontFamily};
-  --qx42-font-size: ${t.fontSize}px;
-  --qx42-title-font-size: ${t.titleFontSize}px;
-  --qx42-text-color: ${t.text};
-  --qx42-muted-color: ${t.muted};
-  --qx42-background: ${t.background};
-  --qx42-plot-background: ${t.plotBackground};
-  --qx42-grid-color: ${t.grid};
+  --dwa42-theme-name: "${t.name}";
+  --dwa42-font-family: ${t.fontFamily};
+  --dwa42-title-font-family: ${t.titleFontFamily};
+  --dwa42-font-size: ${t.fontSize}px;
+  --dwa42-title-font-size: ${t.titleFontSize}px;
+  --dwa42-text-color: ${t.text};
+  --dwa42-muted-color: ${t.muted};
+  --dwa42-background: ${t.background};
+  --dwa42-plot-background: ${t.plotBackground};
+  --dwa42-grid-color: ${t.grid};
   /* Categorical colors, in order. Up to 8; more series fold into "Other". */
-  --qx42-palette: ${t.palette.join(', ')};
+  --dwa42-palette: ${t.palette.join(', ')};
   /* Low and high ends of the single-hue ramp used by heatmaps and heat cells. */
-  --qx42-sequential: ${t.sequential.join(', ')};
-  --qx42-table-header-background: ${t.tableHeaderBackground};
-  --qx42-table-header-color: ${t.tableHeaderText};
-  --qx42-table-border-color: ${t.tableBorder};
-  --qx42-table-total-background: ${t.tableTotalBackground};
+  --dwa42-sequential: ${t.sequential.join(', ')};
+  --dwa42-table-header-background: ${t.tableHeaderBackground};
+  --dwa42-table-header-color: ${t.tableHeaderText};
+  --dwa42-table-border-color: ${t.tableBorder};
+  --dwa42-table-total-background: ${t.tableTotalBackground};
 }
 `;
   }
 
-  T.Theme = { INFINITI, INFINITI_NIGHT, ARCADE, CORPORATE, PRESETS, parse, apply, toCSS, mix, toRGB, luminance, inkOn };
+  T.Theme = { DWA, DWA_NIGHT, ARCADE, CORPORATE, PRESETS, parse, apply, toCSS, mix, toRGB, luminance, inkOn };
 })();

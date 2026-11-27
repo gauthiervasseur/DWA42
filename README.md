@@ -1,27 +1,57 @@
-# QX42
+# DWA42
 
-Drag-and-drop business intelligence for a single CSV file, dressed in the INFINITI look
-from `../styles/infiniti.css`. Named after Douglas Adams' 42: the answer to all known questions.
+Drag-and-drop business intelligence for a single CSV file, in the DataWise Academy look
+from `../../styles/dwa.css`. Named after Douglas Adams' 42: the answer to all known questions.
 
-**To use it, open `QX42.html`.** It is one self-contained file (about 5 MB) with Plotly, the demo
-data, the INFINITI marks and the app code inlined. Double-click it on Windows or Mac and it opens
-in Chrome, Edge, Firefox or Safari. Nothing to install, no internet needed, and data never leaves
-the computer. To share it, send that one file.
+**To use it, open `DWA42.html`.** It is one self-contained file (about 5.5 MB) with Plotly, the
+demo data, the DWA marks, the Montserrat font and the app code inlined. Double-click it on Windows
+or Mac and it opens in Chrome, Edge, Firefox or Safari. Nothing to install, no internet needed,
+and data never leaves the computer. To share it, send that one file.
 
-QX42 is the Crossfoot engine (`AFP-Workshop/3. Transform_Interrogate/Crossfoot/app`) with a new
-skin, new defaults and a new demo. The 12 chart types, pivot engine, filters, sheets, theme CSS,
-save/open and PNG/SVG/CSV export are unchanged.
+DWA42 is the Crossfoot engine (`AFP-Workshop/3. Transform_Interrogate/Crossfoot/app`), formerly
+skinned as QX42 for INFINITI, with the DWA skin and calculated measures added. The 12 chart types,
+pivot engine, filters, sheets, theme CSS, save/open and PNG/SVG/CSV export are unchanged.
 
-## What changed from Crossfoot
+## Look
 
-| Crossfoot (AFP)                                     | QX42 (INFINITI)                                                        |
-|-----------------------------------------------------|------------------------------------------------------------------------|
-| App folder: index.html + css/ js/ vendor/ assets/   | One file, `QX42.html`                                                 |
-| AFP navy bar, palette rule, orange CTA, Libre Franklin | Navy #020B24 bar with the INFINITI logo and a taupe rule, warm grey ground, crisp corners, tracked capitals, square bullets; Infiniti Brand when installed, else Helvetica Neue / Arial |
-| AFP / AFP Night chart themes                        | INFINITI / INFINITI Night, both palettes checked with the dataviz validator (lightness band, chroma, CVD separation, contrast) |
-| Meridian debt book (month-end stocks, k EUR)        | Fictional INFINITI dealer sales (flows, $): 23 dealers, 17 US markets, Q50 to QX80, Nov 2023 to Oct 2026 |
-| Rates and % start as Average                        | Also prices, shares, scores, days, "per unit" and averages            |
-| Theme variables `--crossfoot-*`                     | `--qx42-*` (old `--crossfoot-*` theme files still load; so do .crossfoot.json saves) |
+- Brand orange `#FF9100` is the main colour: the rule under the top bar, the call to action,
+  measure pills, focus marks. Deep orange `#B85C00` is the orange for text on white.
+- Black and greys carry the structure: the black top bar with the DWA bridge emblem, ink,
+  charcoal dimension pills, lines. No blue.
+- The DWA tints are the only other colours: cream `#FFF3E6` (cards, measures, totals), green
+  `#E6F4EC` (dates, valid states), rose `#FBE9E7` (warnings, errors).
+- Montserrat, embedded as a Latin subset (`src/css/fonts.css`, made by `tools/make_fonts.py`).
+- Chart themes DWA and DWA Night. Both categorical palettes lead with orange and the DWA green,
+  carry no blue, and pass the dataviz validator (lightness band, chroma floor, adjacent CVD
+  separation, normal-vision floor, 3:1 contrast). The heat ramp is one orange hue.
+
+## Calculated measures (OLAP formulas)
+
+Click **f(x) New calculation** (under the measures, or next to the Values shelf).
+
+- **Guided**: pick a template (Ratio, Rate %, Difference, Product, Share of total, Per record),
+  then the aggregate and field for A and B and the operator (÷ × + − %). A sentence spells out
+  what will be computed.
+- **Formula**: type freely, with buttons for operators, aggregates and functions, and field chips
+  that insert `SUM([Field])`. Errors are explained and the culprit is highlighted.
+- A live preview shows the result in total and per member of a dimension. Format as Number,
+  Percent, Currency $ or Currency €, with 0 to 2 decimals.
+
+Grammar: `SUM AVG MEDIAN MIN MAX COUNT COUNTD` over one `[Field]` (or `COUNT(*)`), the operators
+`+ - * / ^ ( )`, and `TOTAL(x)` (x over every row in view, for shares of total), `ROUND(x, n)`,
+`ABS(x)` and `SQRT(x)`. `[Another calculation]` reuses a calculation by name.
+
+Every field sits inside an aggregate, so a formula is evaluated per group from that group's
+aggregates: each pivot cell, bar, subtotal and grand total. A margin is total profit over total
+revenue, never an average of row margins. Division by zero gives an empty cell.
+
+Calculations are saved with the layout (autosave per file, and `.dwa42.json` workbooks).
+Renaming one updates the pills and the formulas that use it. The demo ships with four examples:
+Avg Selling Price, Gross Margin %, Lead Conversion % and Share of Units.
+
+Engine: `src/js/calc.js` parses and compiles the formula into aggregate slots. A calculated field
+has type `calc`; its measure spec brings its own accumulator (`makeAcc`) and computes its
+`TOTAL()` slots once per view (`prepare`), which `groupBy` and the pivot call.
 
 ## Demo data
 
@@ -34,33 +64,39 @@ April to March (FY2025 = Apr 2025 to Mar 2026).
 ## Folder layout
 
 ```
-QX42/
-├── QX42.html            the app: the only file users need
-├── themes/              example theme CSS files (infiniti, infiniti-night, corporate, arcade)
+DWA42/
+├── DWA42.html           the app: the only file users need
+├── themes/              example theme CSS files (dwa, dwa-night, corporate, arcade)
 ├── website/             download page (index.html, css/, assets/ with screenshots and icon)
-├── src/                 sources: index.html, css/qx42.css, js/, vendor/plotly.min.js, samples/
+├── src/                 sources: index.html, css/ (dwa42.css, fonts.css), js/, vendor/, samples/
 └── tools/
-    ├── build.py         regenerates demo data and themes, then inlines src/ into QX42.html
+    ├── build.py         regenerates demo data and themes, then inlines src/ into DWA42.html
     ├── pages.py         build.py, then assembles the download site in _site/
+    ├── make_fonts.py    subsets the installed Montserrat into src/css/fonts.css (run once)
     └── make_demo_data.py
 ```
 
 ## Build
 
 ```sh
-python3 tools/build.py            # demo data + themes + QX42.html
-python3 tools/build.py --no-data  # rebuild QX42.html only
+python3 tools/build.py            # demo data + themes + DWA42.html
+python3 tools/build.py --no-data  # rebuild DWA42.html only
 ```
 
 Edit files in `src/`, then rebuild. `src/index.html` also runs on its own for development.
 
+## Compatibility
+
+Old QX42 and Crossfoot files keep working: `.qx42.json` and `.crossfoot.json` workbooks open, and
+theme files with `--qx42-*` or `--crossfoot-*` variables load (they are read as `--dwa42-*`).
+
 ## Download page (GitHub Pages)
 
-`website/` is the INFINITI-style page where colleagues download the app, the example CSV, or a
+`website/` is the DWA-style page where colleagues download the app, the example CSV, or a
 starter kit (zip with the app, the CSV, themes and a read-me). `.github/workflows/pages.yml`
-runs `tools/pages.py` on every push to `main` and publishes it to
-**https://gauthiervasseur.github.io/QX42/**. One-time setup: repo Settings › Pages › Build and
-deployment › Source: **GitHub Actions**.
+runs `tools/pages.py` on every push to `main` and publishes it with GitHub Pages. The page links
+to the repository named by `GITHUB_REPOSITORY` (locally: `gauthiervasseur/DWA42`). One-time
+setup: repo Settings › Pages › Build and deployment › Source: **GitHub Actions**.
 
 Preview locally:
 
@@ -73,4 +109,4 @@ The repository and the page are public; the example data is fictional.
 
 ## Deep links
 
-`QX42.html#demo&preset=table|bar|line|scatter|treemap|kpi&theme=infiniti|infiniti-night|corporate|arcade&dark|light&mute`
+`DWA42.html#demo&preset=table|bar|line|scatter|treemap|kpi|calc&theme=dwa|dwa-night|corporate|arcade&dark|light&mute`

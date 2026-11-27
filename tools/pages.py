@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Assemble the QX42 download site into _site/ (stdlib only; runs on GitHub Actions too).
+"""Assemble the DWA42 download site into _site/ (stdlib only; runs on GitHub Actions too).
 
-    python3 tools/pages.py            # rebuild QX42.html, then assemble _site/
+    python3 tools/pages.py            # rebuild DWA42.html, then assemble _site/
     python3 -m http.server 8642 -d _site    # preview at http://127.0.0.1:8642
 
 _site/
   index.html, css/, assets/       from website/, with sizes, version and date filled in
-  download/QX42.html              the app
+  download/DWA42.html              the app
   download/infiniti-dealer-sales.csv
-  download/QX42-starter-kit.zip   QX42/ folder: app, CSV, themes/, READ ME.txt
+  download/DWA42-starter-kit.zip   DWA42/ folder: app, CSV, themes/, READ ME.txt
 """
 import datetime
 import os
@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 CSV = ROOT / "src" / "samples" / "infiniti-dealer-sales.csv"
-REPO = os.environ.get("GITHUB_REPOSITORY", "gauthiervasseur/QX42")
+REPO = os.environ.get("GITHUB_REPOSITORY", "gauthiervasseur/DWA42")
 
 
 def version():
@@ -34,11 +34,11 @@ def size(p):
     return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{round(n / 1e3)} KB"
 
 
-README = """QX42 {v} - business intelligence for CSV files, in the INFINITI look
+README = """DWA42 {v} - business intelligence for CSV files, by DataWise Academy
 ====================================================================
 
 START
-  Double-click QX42.html. It opens in your web browser (Edge, Chrome,
+  Double-click DWA42.html. It opens in your web browser (Edge, Chrome,
   Safari or Firefox). Nothing to install, no internet needed, and your data
   never leaves your computer.
   Windows: if asked which app to use, choose Microsoft Edge or Chrome.
@@ -59,7 +59,7 @@ THEMES
   copy one and change its colours and fonts.
 
 SAVE / OPEN
-  Save writes a .qx42.json file with your sheets, filters and theme (not the
+  Save writes a .dwa42.json file with your sheets, filters and theme (not the
   data). Open it, then load the matching CSV.
 
 NEWER VERSION
@@ -72,11 +72,11 @@ Charts: plotly.js (MIT licence).
 def starter_kit(dest, v):
     owner, name = REPO.split("/")
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        z.write(ROOT / "QX42.html", "QX42/QX42.html")
-        z.write(CSV, "QX42/infiniti-dealer-sales.csv")
+        z.write(ROOT / "DWA42.html", "DWA42/DWA42.html")
+        z.write(CSV, "DWA42/infiniti-dealer-sales.csv")
         for t in sorted((ROOT / "themes").glob("*.css")):
-            z.write(t, f"QX42/themes/{t.name}")
-        z.writestr("QX42/READ ME.txt", README.format(v=v, owner=owner, name=name).replace("\n", "\r\n"))
+            z.write(t, f"DWA42/themes/{t.name}")
+        z.writestr("DWA42/READ ME.txt", README.format(v=v, owner=owner, name=name).replace("\n", "\r\n"))
 
 
 def main():
@@ -84,19 +84,20 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "website", OUT, ignore=shutil.ignore_patterns(".DS_Store"))
+    shutil.copy2(ROOT / "src" / "css" / "fonts.css", OUT / "css" / "fonts.css")  # Montserrat, self-hosted
     dl = OUT / "download"
     dl.mkdir()
-    shutil.copy2(ROOT / "QX42.html", dl / "QX42.html")
+    shutil.copy2(ROOT / "DWA42.html", dl / "DWA42.html")
     shutil.copy2(CSV, dl / CSV.name)
     v = version()
-    starter_kit(dl / "QX42-starter-kit.zip", v)
+    starter_kit(dl / "DWA42-starter-kit.zip", v)
 
     rows = sum(1 for _ in CSV.open(encoding="utf-8")) - 1
     fill = {
         "VERSION": v,
-        "APP_SIZE": size(dl / "QX42.html"),
+        "APP_SIZE": size(dl / "DWA42.html"),
         "CSV_SIZE": size(dl / CSV.name),
-        "KIT_SIZE": size(dl / "QX42-starter-kit.zip"),
+        "KIT_SIZE": size(dl / "DWA42-starter-kit.zip"),
         "ROWS": f"{rows:,}",
         "UPDATED": datetime.date.today().strftime("%-d %B %Y"),
         "REPO": REPO,

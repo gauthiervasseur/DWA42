@@ -1,4 +1,4 @@
-/* QX42 - image export that keeps the theme's fonts and colours.
+/* DWA42 - image export that keeps the theme's fonts and colours.
  *
  * Charts: Plotly's SVG is rasterised as an <img>, which cannot see the page's
  * web fonts. We embed the theme's @font-face rules (as data: URLs) inside the
@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  const T = (window.QX42 = window.QX42 || {});
+  const T = (window.DWA42 = window.DWA42 || {});
 
   const MAX_AREA = 16e6; // Safari's canvas limit (px); also keeps files reasonable
   const unquote = (s) => s.trim().replace(/^["']|["']$/g, '');

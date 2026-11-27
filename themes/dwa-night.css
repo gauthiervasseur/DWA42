@@ -1,0 +1,19 @@
+/* DWA42 theme: DWA NIGHT (dark) */
+:root {
+  --dwa42-theme-name: "DWA Night";
+  --dwa42-font-family: "Montserrat", Arial, sans-serif;
+  --dwa42-title-font-family: "Montserrat", Arial, sans-serif;
+  --dwa42-font-size: 13px;
+  --dwa42-title-font-size: 16px;
+  --dwa42-text-color: #f5f5f4;
+  --dwa42-muted-color: #a8a8a6;
+  --dwa42-background: #1c1c1c;
+  --dwa42-plot-background: #1c1c1c;
+  --dwa42-grid-color: #2e2e2e;
+  --dwa42-palette: #e07e00, #1f9a72, #a07fc0, #e0684f, #10a39c, #ab8e18, #d06a95, #6f9e1a;
+  --dwa42-sequential: #2b2117, #ffb04c;
+  --dwa42-table-header-background: #ff9100;
+  --dwa42-table-header-color: #1d1d1b;
+  --dwa42-table-border-color: #383838;
+  --dwa42-table-total-background: #262626;
+}

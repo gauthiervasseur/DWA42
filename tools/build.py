@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build QX42 as ONE self-contained HTML file that runs on any computer.
+"""Build DWA42 as ONE self-contained HTML file that runs on any computer.
 
-    python3 tools/build.py            # data + themes + QX42.html
+    python3 tools/build.py            # data + themes + DWA42.html
     python3 tools/build.py --no-data  # keep the current demo data
 
 Steps
   1. src/samples/*          demo dataset (tools/make_demo_data.py)
   2. themes/*.css           example theme files, extracted from src/js/theme.js
-  3. QX42.html              src/index.html with every stylesheet and script inlined
+  3. DWA42.html              src/index.html with every stylesheet and script inlined
                             (Plotly, demo data, brand marks, app code). No other
                             files, no install, no internet: double-click it on
                             Windows or Mac and it opens in the default browser.
@@ -19,14 +19,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "QX42.html"
+OUT = ROOT / "DWA42.html"
 
 
 def build_themes():
     src = (SRC / "js" / "theme.js").read_text(encoding="utf-8")
     out = ROOT / "themes"
     out.mkdir(exist_ok=True)
-    for const, name in (("INFINITI", "infiniti"), ("INFINITI_NIGHT", "infiniti-night"),
+    for const, name in (("DWA", "dwa"), ("DWA_NIGHT", "dwa-night"),
                         ("CORPORATE", "corporate"), ("ARCADE", "arcade")):
         m = re.search(r"const %s = `(.*?)`;" % const, src, re.S)
         (out / f"{name}.css").write_text(m.group(1), encoding="utf-8")
