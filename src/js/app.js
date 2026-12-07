@@ -564,7 +564,8 @@
       if (mark === 'table') {
         const out = T.Pivot.render(T.Pivot.compute(S.ds, S.idx, sh), sh, S.theme);
         S.lastPivot = out;
-        return setVizHTML(`<div class="pivot-wrap">${out.html}</div>`);
+        setVizHTML(`<div class="pivot-wrap">${out.html}</div>`);
+        return applyPivotWidths();
       }
       const res = T.Charts.build({ ds: S.ds, idx: S.idx, sheet: sh, theme: S.theme }, mark);
       const notes = (res.notes || []).map((n) => `<span>${esc(n)}</span>`).join('');
@@ -595,11 +596,11 @@
           <div class="splash-kicker">DataWise Academy · Business intelligence</div>
           <h1 class="logo">DWA<span>42</span></h1>
           <div class="splash-sub">The answer to all known questions.</div>
-          <p class="splash-lead">Drop a CSV, drag fields onto shelves, and turn orders, sales, discounts
-            and profit into charts and pivot tables. Everything runs on this computer, Windows or Mac.</p>
+          <p class="splash-lead">Drop a CSV, drag fields onto shelves, and turn deals, learners, revenue,
+            margins and renewals into charts and pivot tables. Everything runs on this computer, Windows or Mac.</p>
           <div class="splash-actions">
             <button class="btn btn-primary btn-cta big" data-action="open-csv">Load CSV</button>
-            <button class="btn big" data-action="demo">Try the retail sales demo</button>
+            <button class="btn big" data-action="demo">Try the DataWise Academy sales demo</button>
           </div>
           <div class="splash-hint">…or drop a .csv file anywhere on this screen</div>
         </div>
@@ -620,9 +621,91 @@
     return `<div class="message"><div class="msg-title">${esc(title)}</div><div class="msg-sub">${esc(sub || '')}</div></div>`;
   }
 
+  /* Pivot column widths. A table starts in auto layout (each column as wide as its
+     content). Once a column has been resized, the table switches to fixed layout:
+     every column keeps its measured width, resized ones use the saved width, and
+     text that no longer fits ends with an ellipsis. Widths live in sheet.colWidths. */
+  const MIN_COL = 28;
+  function pivotCols() {
+    const table = $('#viz table.pivot');
+    if (!table) return null;
+    const cols = [...table.querySelectorAll('colgroup col')];
+    const last = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+    if (!last || last.cells.length !== cols.length) return null;
+    return { table, cols, cells: [...last.cells] };
+  }
+  function freezePivot(pc, widths) {
+    const measured = pc.cells.map((c) => c.getBoundingClientRect().width);
+    let total = 0;
+    pc.cols.forEach((col, j) => {
+      const w = Math.round(widths[col.dataset.cid] || measured[j]);
+      col.style.width = w + 'px'; total += w;
+    });
+    pc.table.classList.add('fixed');
+    pc.table.style.width = total + 'px';
+  }
+  function applyPivotWidths() {
+    const w = sheet().colWidths || {};
+    const pc = pivotCols();
+    if (!pc || !pc.cols.some((c) => w[c.dataset.cid])) return;
+    freezePivot(pc, w);
+  }
+  let justResized = false;
+  function bindPivotResize(el) {
+    el.addEventListener('pointerdown', (e) => {
+      const grip = e.target.closest('.col-resizer');
+      if (!grip || e.button !== 0) return;
+      const pc = pivotCols();
+      if (!pc) return;
+      e.preventDefault(); e.stopPropagation();
+      const sh = sheet();
+      const cid = grip.dataset.cid;
+      const j = pc.cols.findIndex((c) => c.dataset.cid === cid);
+      if (j < 0) return;
+      if (!pc.table.classList.contains('fixed')) freezePivot(pc, sh.colWidths || {});
+      const col = pc.cols[j];
+      const startX = e.clientX, startW = parseFloat(col.style.width), startT = parseFloat(pc.table.style.width);
+      document.body.classList.add('col-resizing');
+      grip.setPointerCapture(e.pointerId);
+      let moved = false;
+      const move = (ev) => {
+        const w = Math.max(MIN_COL, Math.round(startW + ev.clientX - startX));
+        moved = moved || Math.abs(ev.clientX - startX) > 2;
+        col.style.width = w + 'px';
+        pc.table.style.width = startT - startW + w + 'px';
+      };
+      const up = () => {
+        grip.removeEventListener('pointermove', move);
+        grip.removeEventListener('pointerup', up);
+        grip.removeEventListener('pointercancel', up);
+        document.body.classList.remove('col-resizing');
+        justResized = true; setTimeout(() => (justResized = false), 0);
+        if (!moved) return;
+        sh.colWidths = Object.assign({}, sh.colWidths, { [cid]: parseFloat(col.style.width) });
+        autosave();
+      };
+      grip.addEventListener('pointermove', move);
+      grip.addEventListener('pointerup', up);
+      grip.addEventListener('pointercancel', up);
+    });
+    // Double-click a column edge: forget its width and fit it to its content again.
+    el.addEventListener('dblclick', (e) => {
+      const grip = e.target.closest('.col-resizer');
+      if (!grip) return;
+      e.preventDefault(); e.stopPropagation();
+      const sh = sheet();
+      if (!sh.colWidths) return;
+      delete sh.colWidths[grip.dataset.cid];
+      if (!Object.keys(sh.colWidths).length) delete sh.colWidths;
+      invalidate('viz');
+    });
+  }
+
   function bindViz() {
     const el = $('#viz');
+    bindPivotResize(el);
     el.addEventListener('click', (e) => {
+      if (justResized || e.target.closest('.col-resizer')) return;
       const th = e.target.closest('th.sortable');
       if (!th || !S.ds) return;
       const sh = sheet();
@@ -940,10 +1023,10 @@
     } finally { hideLoading(); }
   }
 
-  const DEMO_NAME = 'retail-sales.csv';
+  const DEMO_NAME = 'datawise-academy-sales.csv';
   async function loadDemo(preset, instant) {
     if (instant) return setDataset(T.fromCSV(window.DWA42_DEMO_CSV, DEMO_NAME), preset); // deep link: no overlay
-    showLoading('Loading the retail sales demo');
+    showLoading('Loading the DataWise Academy sales demo');
     await nextFrame();
     try {
       setDataset(T.fromCSV(window.DWA42_DEMO_CSV, DEMO_NAME), preset);
@@ -1115,10 +1198,10 @@
 
   // Examples that ship with the demo data (any CSV starts with none).
   const DEMO_CALCS = [
-    { name: 'Profit Margin %', formula: 'SUM([Profit ($)]) / SUM([Sales ($)])', format: 'percent', decimals: 1 },
-    { name: 'Avg Order Value', formula: 'SUM([Sales ($)]) / COUNTD([Order ID])', format: 'usd', decimals: 0 },
-    { name: 'Return Rate %', formula: 'SUM([Returned Units]) / SUM([Quantity])', format: 'percent', decimals: 1 },
-    { name: 'Share of Sales', formula: 'SUM([Sales ($)]) / TOTAL(SUM([Sales ($)]))', format: 'percent', decimals: 1 },
+    { name: 'Margin %', formula: 'SUM([Gross Margin ($)]) / SUM([Revenue ($)])', format: 'percent', decimals: 1 },
+    { name: 'Revenue per Learner', formula: 'SUM([Revenue ($)]) / SUM([Learners])', format: 'usd', decimals: 0 },
+    { name: 'Revenue per Training Day', formula: 'SUM([Revenue ($)]) / SUM([Training Days])', format: 'usd', decimals: 0 },
+    { name: 'Effective Discount %', formula: '(SUM([List Value ($)]) - SUM([Revenue ($)])) / SUM([List Value ($)])', format: 'percent', decimals: 1 },
   ];
 
   function cleanCalc(c) {
@@ -1174,7 +1257,7 @@
     { k: 'share', sym: '%', word: 'as a share of its total' },
   ];
   const TEMPLATES = [
-    { id: 'ratio', label: 'Ratio', sym: 'A ÷ B', op: '/', format: 'number', tip: 'One measure per unit of another: sales per unit, sales per order' },
+    { id: 'ratio', label: 'Ratio', sym: 'A ÷ B', op: '/', format: 'number', tip: 'One measure per unit of another: revenue per learner, revenue per deal' },
     { id: 'rate', label: 'Rate %', sym: 'A ÷ B %', op: '/', format: 'percent', tip: 'A percentage of another measure: margin, conversion, close rate' },
     { id: 'diff', label: 'Difference', sym: 'A − B', op: '-', format: 'number', tip: 'A gap between two measures: revenue minus incentives' },
     { id: 'product', label: 'Product', sym: 'A × B', op: '*', format: 'number', tip: 'Two measures multiplied' },
@@ -1257,7 +1340,7 @@
       </div>
       <div class="calc-grid">
         <div class="calc-main">
-          <label class="calc-name"><span>Name</span><input id="calcName" autocomplete="off" spellcheck="false" placeholder="e.g. Gross Margin %" value="${esc(st.name)}"></label>
+          <label class="calc-name"><span>Name</span><input id="calcName" autocomplete="off" spellcheck="false" placeholder="e.g. Margin %" value="${esc(st.name)}"></label>
           <div class="calc-modes" role="tablist" aria-label="Editor">
             <button type="button" role="tab" data-calc-mode="guided">Guided</button>
             <button type="button" role="tab" data-calc-mode="formula">Formula</button>
@@ -1272,7 +1355,7 @@
             <p class="calc-sentence" id="calcSentence"></p>
           </section>
           <section class="calc-pane" data-pane="formula">
-            <textarea id="calcFormula" class="calc-formula" spellcheck="false" autocomplete="off" rows="3" placeholder="SUM([Profit ($)]) / SUM([Sales ($)])"></textarea>
+            <textarea id="calcFormula" class="calc-formula" spellcheck="false" autocomplete="off" rows="3" placeholder="SUM([Gross Margin ($)]) / SUM([Revenue ($)])"></textarea>
             <div class="calc-status" id="calcStatus" role="status" aria-live="polite"></div>
             <div class="calc-keys">
               ${KEYS.map(([l, ins]) => `<button type="button" class="calc-key" data-calc-insert="${esc(ins)}">${esc(l)}</button>`).join('')}
@@ -1477,12 +1560,12 @@
       <h2>How to use DWA42</h2>
       <ol class="howto">
         <li><b>Load a CSV</b> - click Load CSV, or drop a file anywhere. Comma, semicolon, tab and pipe files are detected automatically.</li>
-        <li><b>Drag fields</b> from the left onto <b>Columns</b>, <b>Rows</b>, <b>Values</b> and <b>Color</b>. Navy pills are dimensions, orange pills are measures.</li>
+        <li><b>Drag fields</b> from the left onto <b>Columns</b>, <b>Rows</b>, <b>Values</b> and <b>Color</b>. Charcoal pills are dimensions, orange pills are measures.</li>
         <li><b>Pick a chart</b> - or leave Auto and DWA42 chooses.</li>
         <li><b>Pivot</b> - drag pills between shelves, reorder them, or hit ⇄ to swap rows and columns. Click table headers to sort.</li>
         <li><b>Tune</b> - click a pill to change its aggregation (Sum, Average…) or date level (Year, Month…). Prices, rates, shares, scores and days start as Average.</li>
-        <li><b>Averages are unweighted</b> - an Average of Discount (%) treats a $19 phone case like a $1,799 laptop. For a true margin or rate, build a calculation instead, such as SUM(Profit) ÷ SUM(Sales).</li>
-        <li><b>Calculate</b> - click <b>+ New calculation</b> (or <b>f(x)</b> next to Values) to build a formula over aggregates, such as SUM(Profit) ÷ SUM(Sales). It is worked out for every cell, bar and total; TOTAL( ) gives shares of the total.</li>
+        <li><b>Averages are unweighted</b> - an Average of Discount (%) treats a $220 self-paced seat like a $40,000 on-site programme. For a true margin or rate, build a calculation instead, such as SUM(Gross Margin) ÷ SUM(Revenue).</li>
+        <li><b>Calculate</b> - click <b>+ New calculation</b> (or <b>f(x)</b> next to Values) to build a formula over aggregates, such as SUM(Gross Margin) ÷ SUM(Revenue). It is worked out for every cell, bar and total; TOTAL( ) gives shares of the total.</li>
         <li><b>Filter</b> - drop a field on Filters (shelf or tab). Filters apply to every sheet.</li>
         <li><b>Remove</b> - drag a pill off its shelf, or hit its ×.</li>
         <li><b>Theme CSS</b> - load a .css file with your colors and fonts; charts and tables follow it.</li>
@@ -1503,17 +1586,16 @@
     const P = (field, extra) => Object.assign(newPill(field, extra && extra.shelf), extra || {});
     const sh = sheet();
     const set = (cfg) => { Object.assign(sh.shelves, cfg.shelves); if (cfg.mark) sh.mark = cfg.mark; if (cfg.opts) Object.assign(sh.opts, cfg.opts); };
-    // Sales are flows: every preset can sum across months.
-    // Retail order lines are flows: every preset can sum across days.
+    // Deal lines are flows: every preset can sum across days.
     const V = (field, extra) => P(field, Object.assign({ shelf: 'values' }, extra));
     const presets = {
-      table: () => set({ shelves: { rows: [P('Region'), P('Category')], columns: [P('Order Date', { grain: 'year' })], values: [V('Sales ($)')] }, mark: 'table', opts: { heat: true } }),
-      bar: () => set({ shelves: { columns: [P('Sub-Category')], values: [V('Sales ($)')], color: [P('Channel')] }, mark: 'stacked', opts: { sort: 'desc' } }),
-      line: () => set({ shelves: { columns: [P('Order Date', { grain: 'month' })], values: [V('Sales ($)')], color: [P('Category')] }, mark: 'line' }),
-      scatter: () => set({ shelves: { rows: [P('Sub-Category')], values: [V('Sales ($)'), V('Profit ($)'), V('Quantity')], color: [P('Region')] }, mark: 'scatter' }),
-      treemap: () => set({ shelves: { rows: [P('Category'), P('Sub-Category')], values: [V('Sales ($)')] }, mark: 'treemap' }),
-      calc: () => set({ shelves: { rows: [P('Region'), P('Category')], values: [V('Sales ($)'), V('Profit Margin %'), V('Avg Order Value'), V('Share of Sales')] }, mark: 'table' }),
-      kpi: () => set({ shelves: { values: [V('Sales ($)'), V('Profit Margin %'), V('Order ID'), V('Avg Order Value')] }, mark: 'kpi' }),
+      table: () => set({ shelves: { rows: [P('Region'), P('Programme Family')], columns: [P('Order Date', { grain: 'year' })], values: [V('Revenue ($)')] }, mark: 'table', opts: { heat: true } }),
+      bar: () => set({ shelves: { columns: [P('Programme')], values: [V('Revenue ($)')], color: [P('Format')] }, mark: 'stacked', opts: { sort: 'desc' } }),
+      line: () => set({ shelves: { columns: [P('Order Date', { grain: 'month' })], values: [V('Revenue ($)')], color: [P('Programme Family')] }, mark: 'line' }),
+      scatter: () => set({ shelves: { rows: [P('Programme')], values: [V('Revenue ($)'), V('Gross Margin ($)'), V('Learners')], color: [P('Region')] }, mark: 'scatter' }),
+      treemap: () => set({ shelves: { rows: [P('Programme Family'), P('Programme')], values: [V('Revenue ($)')] }, mark: 'treemap' }),
+      calc: () => set({ shelves: { rows: [P('Format')], values: [V('Revenue ($)'), V('Margin %'), V('Revenue per Learner'), V('Revenue per Training Day'), V('Effective Discount %')] }, mark: 'table' }),
+      kpi: () => set({ shelves: { values: [V('Revenue ($)'), V('Margin %'), V('Deal ID'), V('Revenue per Learner')] }, mark: 'kpi' }),
     };
     try { (presets[name] || presets.table)(); } catch (e) { console.warn('preset failed', e); }
   }

@@ -42,41 +42,87 @@ Grammar: `SUM AVG MEDIAN MIN MAX COUNT COUNTD` over one `[Field]` (or `COUNT(*)`
 `ABS(x)` and `SQRT(x)`. `[Another calculation]` reuses a calculation by name.
 
 Every field sits inside an aggregate, so a formula is evaluated per group from that group's
-aggregates: each pivot cell, bar, subtotal and grand total. A margin is total profit over total
-revenue, never an average of row margins. Division by zero gives an empty cell.
+aggregates: each pivot cell, bar, subtotal and grand total. A margin is total gross margin over
+total revenue, never an average of row margins. Division by zero gives an empty cell.
 
 Calculations are saved with the layout (autosave per file, and `.dwa42.json` workbooks).
 Renaming one updates the pills and the formulas that use it. The demo ships with four examples:
-Profit Margin %, Avg Order Value, Return Rate % and Share of Sales.
+Margin %, Revenue per Learner, Revenue per Training Day and Effective Discount % (below).
 
 Engine: `src/js/calc.js` parses and compiles the formula into aggregate slots. A calculated field
 has type `calc`; its measure spec brings its own accumulator (`makeAcc`) and computes its
 `TOTAL()` slots once per view (`prepare`), which `groupBy` and the pivot call.
 
-## Demo data
+## Demo data: DataWise Academy's own sales
 
-`src/samples/retail-sales.csv` (also on the Demo button), made by `tools/make_demo_data.py`: a
-classic retail teaching table. One row is one order line of a fictional US retailer selling in
-stores, online and in a mobile app, January 2023 to December 2025: about 6,500 lines, 3,500 orders,
-1,400 customers, 21 cities in four regions, five categories and 18 sub-categories. Fields: Order ID,
-Order Date, Ship Date, Ship Mode, Days to Ship, Channel, Customer ID, Segment, Region, State, City,
-Category, Sub-Category, Product, Quantity, Unit Price ($), Discount (%), Sales ($), Profit ($),
-Returned, Returned Units. Every customer, product and figure is made up.
+`src/samples/datawise-academy-sales.csv` (also on the Demo button, and next to `DWA42.html`), made
+by `tools/make_demo_data.py`. One row is one line of a deal sold by DataWise Academy, January 2023
+to December 2025; a deal bundles 1 to 4 lines (a bank buying Data Literacy for All on-site, SQL &
+Data Modelling live virtual and GenAI for Business self-paced seats). 6,468 lines, 4,024 deals,
+250 named clients plus individual learners, 20 countries in 5 regions, 10 programmes in 4
+families, $67.9 M revenue ($20.3 M, $22.8 M, $24.8 M by year) at 36.8 % gross margin. Every
+client, deal and figure is invented (fixed seed, the same on every build); country names only give
+the demo a world shape.
 
-Stories to find: the November-December peak and Black Friday week for Electronics, the January
-dip and Apparel clearance (margin falls from about 42 % to 14 %), Furniture losing money in the
-Central region because of 35-45 % discounts, Online and Mobile App growing every year while
-Store shrinks, Shoes bought online coming back about 30 % of the time, summer Cycling, and bulk
-Corporate and Small Business orders. The demo ships with four calculations: Profit Margin %,
-Avg Order Value, Return Rate % and Share of Sales.
+| Field | Meaning |
+|---|---|
+| Order Date, Deal ID | date the deal was signed; deal key (`DWA-2024-01234`), shared by its lines |
+| Client, Client Type, Industry | invented company, university or agency; Corporate / University & School / Public Sector / Individual (all individuals are "Individual learner") |
+| Region, Country | North America, Europe, Middle East, Asia-Pacific, Latin America; 20 countries |
+| Programme, Programme Family | Data Literacy for All, Data Storytelling (Foundations); Excel to Python, SQL & Data Modelling, BI & Dashboards (Technical); Machine Learning in Practice, GenAI for Business, AI Agents Bootcamp (AI); Data Strategy for Executives, FAIR Data & Governance (Leadership) |
+| Format | On-site, Live virtual, Blended, Self-paced |
+| Channel | Direct, University partner, Platform marketplace, Referral |
+| Sales Rep | nine invented reps by region, or `Self-serve (online)` |
+| Learners | learners (seats) in the line |
+| Training Days | instructor-led days delivered (cohorts of up to 20; 0 for self-paced) |
+| List Price ($), List Value ($) | list price per learner for the programme and format; list price x learners |
+| Discount (%), Revenue ($) | discount granted on the deal; list value after discount |
+| Delivery Cost ($) | trainer days, on-site travel and venue, platform hosting, coordination, partner or marketplace commission |
+| Gross Margin ($) | revenue minus delivery cost |
+| Satisfaction Score (1-5) | end-of-course rating |
+| Renewed | Yes if the client bought again within twelve months of the deal |
+
+Stories to find (numbers measured on the generated file):
+
+- **GenAI / AI Agents boom**: the AI family goes from 20.5 % of revenue in 2023 to 31.5 % in 2024
+  and 44.7 % in 2025. AI Agents Bootcamp launches in April 2024 ($1.83 M in 2024, $3.18 M in 2025).
+- **Budget calendar**: corporates spend their training budget in Q4 (November-December carry
+  29.2 % of corporate revenue, against 16.7 % for two average months); universities buy for the
+  academic year (September alone is 29.2 % of university revenue, July 1.3 %).
+- **On-site costs**: on-site has the highest list price per learner ($1,740 against $1,152 live
+  virtual, $989 blended, $219 self-paced) but the lowest margin (24.7 % against 37.2 % live
+  virtual, 48.2 % blended, 61.1 % self-paced), because of trainer travel and venues.
+- **Discounts eat margin**: Victor Hale (Europe) gives 32.7 % off on average against 5.3 % for
+  everyone else; his gross margin is 23.9 % against 38.1 %.
+- **Marketplace volume**: the platform marketplace brings 27.9 % of learners but 8.7 % of revenue
+  ($219 per learner against $903 for direct sales).
+- **Churn**: Kestrel Global Bank, the largest client ($1.07 M in 2023, $1.23 M in 2024), rates its
+  H2 2024 courses 2.35 on average (4.31 before), renews none of them and buys nothing in 2025.
+- **Satisfaction drives renewal**: deals with an average score of 4.5 or more renew 77.2 % of the
+  time, 3.5 to 4.49 42.2 %, below 3.5 only 6.2 %. Renewed lines average 4.40, the others 3.80.
+- **Middle East growth**: revenue grows from $0.69 M in 2023 to $1.36 M in 2024 and $2.61 M in 2025
+  (x3.8), from 3.4 % to 10.5 % of the total.
+- List prices rise about 4 % a year.
+
+The demo ships with four calculations:
+
+| Calculation | Formula |
+|---|---|
+| Margin % | `SUM([Gross Margin ($)]) / SUM([Revenue ($)])` |
+| Revenue per Learner | `SUM([Revenue ($)]) / SUM([Learners])` |
+| Revenue per Training Day | `SUM([Revenue ($)]) / SUM([Training Days])` (empty for self-paced: no instructor days) |
+| Effective Discount % | `(SUM([List Value ($)]) - SUM([Revenue ($)])) / SUM([List Value ($)])` |
+
+Large test files with the same columns and stories (not part of the build):
+`python3 tools/make_demo_data.py --rows 5000000` writes `~/DWA42-test-data/datawise-academy-sales-5M.csv`.
 
 ## Folder layout
 
 ```
 DWA42/
 ├── DWA42.html           the app: the only file users need
+├── datawise-academy-sales.csv   the demo CSV, to try Load CSV (copy of src/samples/)
 ├── themes/              example theme CSS files (dwa, dwa-night, corporate, arcade)
-├── website/             download page (index.html, css/, assets/ with screenshots and icon)
 ├── src/                 sources: index.html, css/ (dwa42.css, fonts.css), js/, vendor/, samples/
 └── tools/
     ├── build.py         regenerates demo data and themes, then inlines src/ into DWA42.html
@@ -99,23 +145,19 @@ Edit files in `src/`, then rebuild. `src/index.html` also runs on its own for de
 Old QX42 and Crossfoot files keep working: `.qx42.json` and `.crossfoot.json` workbooks open, and
 theme files with `--qx42-*` or `--crossfoot-*` variables load (they are read as `--dwa42-*`).
 
-## Download page (GitHub Pages)
+## Download page
 
-`website/` is the DWA-style page where colleagues download the app, the example CSV, or a
-starter kit (zip with the app, the CSV, themes and a read-me). `.github/workflows/pages.yml`
-runs `tools/pages.py` on every push to `main` and publishes it with GitHub Pages. The page links
-to the repository named by `GITHUB_REPOSITORY` (locally: `gauthiervasseur/DWA42`). One-time
-setup: repo Settings › Pages › Build and deployment › Source: **GitHub Actions**.
-
-Preview locally:
-
-```sh
-python3 tools/pages.py && python3 -m http.server 8642 -d _site   # http://127.0.0.1:8642
-```
-
-Share the page link rather than the file: mail filters often block HTML attachments.
-The repository and the page are public; the example data is fictional.
+This copy has no `website/` folder: the download page (GitHub Pages) belongs to the original app in
+`DWA1/applications/DWA42`. `tools/pages.py` is kept so the page can be rebuilt there; here, share
+`DWA42.html` with `datawise-academy-sales.csv` next to it.
 
 ## Deep links
 
 `DWA42.html#demo&preset=table|bar|line|scatter|treemap|kpi|calc&theme=dwa|dwa-night|corporate|arcade&dark|light&mute`
+
+## Pivot column widths
+
+Drag the right edge of any pivot header to resize that column; double-click the edge to fit it to
+its content again. Widths are kept per sheet (saved with the layout and the autosave), and text
+that no longer fits ends with an ellipsis (hover for the full label). Code: `applyPivotWidths` and
+`bindPivotResize` in `src/js/app.js`, the `<colgroup>` and `.col-resizer` grips in `src/js/pivot.js`.
