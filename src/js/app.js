@@ -93,7 +93,10 @@
   const isDerived = (f) => isCalc(f) || isGroup(f);
   const dataFieldCount = (ds) => ds.fields.filter((f) => f.type !== 'records' && !isDerived(f)).length;
 
-  function refilter() { S.idx = S.ds ? T.filterIndex(S.ds, S.filters) : null; }
+  // A filter applies to one sheet (flt.sheet = its id) or, without a sheet, to every sheet.
+  const applies = (flt) => !flt.sheet || flt.sheet === sheet().id;
+  const viewFilters = () => S.filters.filter(applies);
+  function refilter() { S.idx = S.ds ? T.filterIndex(S.ds, viewFilters()) : null; }
 
   /* ========================================================= render loop */
 
@@ -130,7 +133,7 @@
       b.setAttribute('aria-selected', on);
     });
     $$('.sidebar .panel').forEach((p) => (p.hidden = p.id !== 'panel-' + S.leftTab));
-    const n = S.filters.filter(T.isActive).length;
+    const n = viewFilters().filter(T.isActive).length;
     $('#filterCount').textContent = n ? String(n) : '';
   }
 
@@ -224,8 +227,8 @@
         `<span class="shelf-hint">${{ columns: 'Drop fields here', rows: 'Drop fields here', values: 'Drop measures', color: 'Split by' }[shelf]}</span>`;
     }
     const fz = $('.shelf-drop[data-drop="filters"]');
-    fz.innerHTML = S.ds && S.filters.length
-      ? S.filters.map((flt) => `<button class="pill flt${T.isActive(flt) ? ' on' : ''}" data-goto-filter="${flt.id}" title="Open in the Filters tab">
+    fz.innerHTML = S.ds && viewFilters().length
+      ? viewFilters().map((flt) => `<button class="pill flt${T.isActive(flt) ? ' on' : ''}${flt.sheet ? '' : ' all-sheets'}" data-goto-filter="${flt.id}" title="${flt.sheet ? 'This sheet only' : 'All sheets'} · open in the Filters tab">
           <span class="pill-text">${esc(filterTitle(flt))} <em>${esc(filterSummary(flt))}</em></span></button>`).join('')
       : '<span class="shelf-hint">Drop to filter</span>';
     justDropped = null;
@@ -290,9 +293,9 @@
   function addFilter(field) {
     const f = S.ds.byName[field];
     if (!f || f.type === 'records') return;
-    let flt = S.filters.find((x) => x.field === field && x.kind !== 'pick');
+    let flt = viewFilters().find((x) => x.field === field && x.kind !== 'pick');
     if (!flt) {
-      flt = { id: uid('f'), field, kind: T.filterKind(f), excluded: [], min: null, max: null, keepNull: true, search: '' };
+      flt = { id: uid('f'), sheet: sheet().id, field, kind: T.filterKind(f), excluded: [], min: null, max: null, keepNull: true, search: '' };
       S.filters.push(flt);
     }
     S.leftTab = 'filters';
@@ -322,13 +325,15 @@
     return h;
   }
 
+  const scopeBtn = (flt) => `<button class="scope${flt.sheet ? '' : ' all'}" data-fscope aria-pressed="${!flt.sheet}" title="${flt.sheet ? 'Applies to this sheet only: click to apply it to all sheets' : 'Applies to all sheets: click to keep it on this sheet only'}">${flt.sheet ? 'This sheet' : 'All sheets'}</button>`;
+
   function filterCardHTML(flt) {
     const f = S.ds.byName[flt.field];
     if (flt.kind === 'pick') {
       const rows = flt.tuples.map((t, j) => `<div class="pick-row"><span title="${esc(t.map((k, i) => keyLabel(flt.dims[i], k)).join(' · '))}">${esc(t.map((k, i) => keyLabel(flt.dims[i], k)).join(' · '))}</span><button class="pill-x" data-ftuple="${j}" title="Take out of this filter">×</button></div>`).join('');
       return `<div class="filter-card on pick" data-fid="${flt.id}">
         <div class="filter-head"><span class="ftype t-pick">SEL</span><span class="filter-name">${esc(filterTitle(flt))}</span>
-        <span class="filter-sum">${esc(filterSummary(flt))}</span><button class="pill-x" data-fremove title="Remove filter">×</button></div>
+        <span class="filter-sum">${esc(filterSummary(flt))}</span>${scopeBtn(flt)}<button class="pill-x" data-fremove title="Remove filter">×</button></div>
         <div class="filter-body"><div class="pick-mode">${flt.mode === 'exclude' ? 'Filtered out from the view' : 'Kept only, picked in the view'}<button class="mini" data-fmode>${flt.mode === 'exclude' ? 'Keep only instead' : 'Filter out instead'}</button></div>
         <div class="pick-list">${rows}</div></div></div>`;
     }
@@ -353,21 +358,22 @@
     }
     return `<div class="filter-card${T.isActive(flt) ? ' on' : ''}" data-fid="${flt.id}">
       <div class="filter-head"><span class="ftype t-${f.type}">${TYPE_TAG[f.type]}</span><span class="filter-name">${esc(f.name)}</span>
-      <span class="filter-sum">${esc(filterSummary(flt))}</span><button class="pill-x" data-fremove title="Remove filter">×</button></div>
+      <span class="filter-sum">${esc(filterSummary(flt))}</span>${scopeBtn(flt)}<button class="pill-x" data-fremove title="Remove filter">×</button></div>
       <div class="filter-body">${body}</div></div>`;
   }
 
   function renderFilters() {
     const panel = $('#panel-filters');
     if (!S.ds) { panel.innerHTML = '<div class="panel-empty">Load a CSV first</div>'; return; }
-    const opts = S.ds.fields.filter((f) => f.type !== 'records' && !S.filters.some((x) => x.field === f.name && x.kind !== 'pick'))
+    const here = viewFilters(), elsewhere = S.filters.length - here.length;
+    const opts = S.ds.fields.filter((f) => f.type !== 'records' && !here.some((x) => x.field === f.name && x.kind !== 'pick'))
       .map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
     panel.innerHTML = `<div class="filter-top">
         <select class="select" id="addFilter"><option value="">+ Add filter…</option>${opts}</select>
-        ${S.filters.length ? '<button class="mini" data-fclear title="Remove all filters">Clear</button>' : ''}
+        ${here.length ? '<button class="mini" data-fclear title="Remove the filters of this sheet, and those set to all sheets">Clear</button>' : ''}
       </div>
-      <div class="filter-hint">Filters apply to every sheet. Drop any field here or on the Filters shelf.</div>
-      ${S.filters.map(filterCardHTML).join('') || '<div class="panel-empty drop-me">Drop a field here<br>to start filtering</div>'}`;
+      <div class="filter-hint">New filters apply to <b>${esc(sheet().name)}</b> only: switch one to <b>All sheets</b> with its scope button. Drop any field here or on the Filters shelf.${elsewhere ? ` <span class="filter-elsewhere">${elsewhere} more on other sheets.</span>` : ''}</div>
+      ${here.map(filterCardHTML).join('') || '<div class="panel-empty drop-me">Drop a field here<br>to start filtering</div>'}`;
   }
 
   function updateFilterChrome(flt) {
@@ -418,12 +424,16 @@
     panel.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.matches('[data-fclear]')) { S.filters = []; SFX.play('remove'); refilter(); invalidate('filters', 'shelves', 'viz'); return; }
+      if (b.matches('[data-fclear]')) { S.filters = S.filters.filter((x) => !applies(x)); SFX.play('remove'); refilter(); invalidate('filters', 'shelves', 'viz'); return; }
       const flt = fltOf(b);
       if (!flt) return;
       if (b.matches('[data-fremove]')) {
         S.filters = S.filters.filter((x) => x !== flt);
         SFX.play('remove'); refilter(); invalidate('filters', 'shelves', 'viz'); return;
+      }
+      if (b.matches('[data-fscope]')) {
+        flt.sheet = flt.sheet ? null : sheet().id;
+        SFX.play('click'); toast(flt.sheet ? 'Filter applies to this sheet only' : 'Filter applies to all sheets'); invalidate('filters', 'shelves'); return;
       }
       if (b.matches('[data-ftuple]')) {
         flt.tuples.splice(+b.dataset.ftuple, 1);
@@ -527,25 +537,36 @@
     el.addEventListener('click', (e) => {
       if (e.target.closest('[data-add-sheet]')) {
         S.sheets.push(newSheet('Sheet ' + (S.sheets.length + 1))); S.active = S.sheets.length - 1;
-        SFX.play('start'); invalidate(); return;
+        refilter(); SFX.play('start'); invalidate(); return;
       }
       if (e.target.closest('[data-dup-sheet]')) {
         const copy = JSON.parse(JSON.stringify(sheet()));
         copy.id = uid('s'); copy.name = sheet().name + ' copy';
         SHELVES.forEach((k) => copy.shelves[k].forEach((p) => (p.id = uid('p'))));
+        // The copy gets its own copies of this sheet's filters (and its drill history points at them).
+        const ids = {};
+        S.filters.filter((f) => f.sheet === sheet().id).forEach((f) => {
+          const c = JSON.parse(JSON.stringify(f)); c.id = uid('f'); c.sheet = copy.id; ids[f.id] = c.id; S.filters.push(c);
+        });
+        (copy.drill || []).forEach((d) => {
+          if (ids[d.filter.id]) d.filter.id = ids[d.filter.id];
+          if (d.filter.prev) Object.assign(d.filter.prev, { id: d.filter.id, sheet: d.filter.prev.sheet ? copy.id : d.filter.prev.sheet });
+        });
         S.sheets.splice(S.active + 1, 0, copy); S.active++;
-        SFX.play('drop'); invalidate(); return;
+        refilter(); SFX.play('drop'); invalidate(); return;
       }
       const tab = e.target.closest('.sheet-tab');
       if (!tab) return;
       const j = +tab.dataset.sheet;
       if (e.target.closest('[data-close]')) {
+        const gone = S.sheets[j].id;
         S.sheets.splice(j, 1);
+        S.filters = S.filters.filter((f) => f.sheet !== gone);
         if (S.active >= S.sheets.length) S.active = S.sheets.length - 1;
         else if (j < S.active) S.active--;
-        SFX.play('remove'); invalidate(); return;
+        refilter(); SFX.play('remove'); invalidate(); return;
       }
-      if (j !== S.active) { S.active = j; SFX.play('click'); invalidate(); }
+      if (j !== S.active) { S.active = j; refilter(); SFX.play('click'); invalidate(); }
     });
     el.addEventListener('dblclick', (e) => {
       const name = e.target.closest('.sheet-name');
@@ -1130,9 +1151,9 @@
     const f = S.ds.byName[dims[0].field];
     if (dims.length === 1 && !dims[0].grain && T.filterKind(f) === 'set') {
       // One plain dimension: update its ordinary checkbox filter, so it stays easy to adjust.
-      let flt = S.filters.find((x) => x.field === f.name && x.kind === 'set');
+      let flt = viewFilters().find((x) => x.field === f.name && x.kind === 'set');
       const prev = flt ? JSON.parse(JSON.stringify(flt)) : null;
-      if (!flt) { flt = { id: uid('f'), field: f.name, kind: 'set', excluded: [], min: null, max: null, keepNull: true, search: '' }; S.filters.push(flt); }
+      if (!flt) { flt = { id: uid('f'), sheet: sheet().id, field: f.name, kind: 'set', excluded: [], min: null, max: null, keepNull: true, search: '' }; S.filters.push(flt); }
       const picked = new Set(tuples.map((t) => t[0]));
       const ex = new Set(flt.excluded);
       if (mode === 'keep') T.domain(S.ds, f).forEach((d) => { if (!picked.has(d.value)) ex.add(d.value); });
@@ -1141,7 +1162,7 @@
       return { id: flt.id, prev };
     }
     // Several dimensions, or a date level: an exact filter on the picked combinations.
-    const flt = { id: uid('f'), field: dims[0].field, kind: 'pick', mode, dims, tuples, excluded: [], search: '' };
+    const flt = { id: uid('f'), sheet: sheet().id, field: dims[0].field, kind: 'pick', mode, dims, tuples, excluded: [], search: '' };
     S.filters.push(flt);
     return { id: flt.id, prev: null };
   }
@@ -1327,7 +1348,8 @@
     });
   }
   function sanitizeFilters(filters) {
-    return (filters || []).filter((f) => f && S.ds.byName[f.field] && S.ds.byName[f.field].values
+    const sheetIds = new Set(S.sheets.map((sh) => sh.id));
+    return (filters || []).filter((f) => f && (!f.sheet || sheetIds.has(f.sheet)) && S.ds.byName[f.field] && S.ds.byName[f.field].values
       && (f.kind !== 'pick' || (Array.isArray(f.dims) && Array.isArray(f.tuples) && f.dims.every((d) => S.ds.byName[d.field])))).map((f) => Object.assign({ excluded: [], search: '' }, f));
   }
   function applyRoles(roles) {
@@ -2121,7 +2143,7 @@
         <li><b>Calculate</b> - click <b>+ New calculation</b> (or <b>f(x)</b> next to Values) to build a formula over aggregates, such as SUM(Gross Margin) ÷ SUM(Revenue). It is worked out for every cell, bar and total; TOTAL( ) gives shares of the total.</li>
         <li><b>Group</b> - click <b>+ New group</b> (or right-click a dimension, Group values…) to gather its values by hand: tick values, click Group, name the group. The rest goes to Other, or keeps its own value. The groups become a new dimension you can drag like any other.</li>
         <li><b>Pick marks</b> - click a cell, header, bar, point or slice to select it; <b>Ctrl</b>/<b>⌘</b>+click adds more. Right-click (<b>Ctrl</b>+right-click adds the mark first) to <b>Keep only</b>, <b>Filter out</b>, <b>Drill down to</b> another dimension or a finer date, or <b>Drill up</b>.</li>
-        <li><b>Filter</b> - drop a field on Filters (shelf or tab). Filters apply to every sheet.</li>
+        <li><b>Filter</b> - drop a field on Filters (shelf or tab). A new filter applies to the current sheet; its <b>This sheet</b> button switches it to <b>All sheets</b>.</li>
         <li><b>Remove</b> - drag a pill off its shelf, or hit its ×.</li>
         <li><b>Theme CSS</b> - load a .css file with your colors and fonts; charts and tables follow it.</li>
         <li><b>Save / Open</b> - store your layout, filters and theme in a .dwa42.json file (QX42 and Crossfoot files open too). Data stays in the CSV.</li>

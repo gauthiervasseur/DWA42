@@ -90,8 +90,17 @@ Ctrl+click on a Mac, adds it to the selection and opens the menu). Esc clears th
 - **Drill up**: undoes the last drill down (its dimension or date level, and its filter). With
   nothing to undo, it removes the innermost dimension, or shows a coarser date level.
 
-Filters apply to every sheet, so a Keep only on one sheet filters the others too. Box, histogram,
+These filters apply to the current sheet only, like any new filter (see Filters below). Box, histogram,
 KPI and raw scatter points (one dot per row) are not selectable.
+
+## Filters: this sheet or all sheets
+
+A new filter (dropped on Filters, added from a field's menu, or made by Keep only, Filter out or
+Drill down) applies to the **current sheet only**. Its **This sheet** button switches it to **All
+sheets** (and back, onto the sheet you are on). The Filters tab and shelf show the filters that
+apply to the sheet in view; filters set to all sheets are marked ALL on the shelf. **Duplicate**
+copies a sheet's own filters to the new sheet; deleting a sheet deletes its own filters; **Clear**
+removes the filters in view. Workbooks saved before this change keep their filters on all sheets.
 
 ## Demo data: DataWise Academy's own sales
 

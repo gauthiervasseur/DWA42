@@ -838,3 +838,14 @@ body.dark .ftype.t-pick { color: #1d1d1b; }
 .pick-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; font-size: 12.5px; border-radius: var(--radius); }
 .pick-row:hover { background: var(--blue-50); }
 .pick-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------------------------------------------------- filter scope per sheet */
+
+.filter-head .scope {
+  flex: none; font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap;
+  padding: 3px 7px; border-radius: 10px; cursor: pointer; border: 1px solid var(--line-hi); background: transparent; color: var(--ink-dim);
+}
+.filter-head .scope:hover { border-color: var(--blue); color: var(--blue); }
+.filter-head .scope.all { background: var(--blue); border-color: var(--blue); color: var(--panel); }
+.pill.flt.all-sheets .pill-text::after { content: " · ALL"; font-size: 9px; font-weight: 700; letter-spacing: .04em; opacity: .7; }
+.filter-elsewhere { color: var(--ink-dim); font-weight: 600; }
